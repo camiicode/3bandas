@@ -67,11 +67,20 @@ Hoja de ruta de 3 Bandas. Los nombres siguen las reglas de
 - Codificación y validación en `src/lib/share.js` con pruebas unitarias.
 - Pull Request #5.
 
-## En curso
-
 ### MILESTONE-1.6.0 — Exportar la foto procesada
 
 - Enderezar la foto importada a la vista superior de la mesa.
 - Dibujar las bolas detectadas o ajustadas sobre la mesa corregida.
 - Descargar el resultado como imagen PNG desde el diálogo de foto.
 - `tableToPhoto` y `warpImage` en `src/lib/photo.js` con pruebas unitarias.
+- Pull Request #6.
+
+## En curso
+
+### MILESTONE-1.7.0 — Funcionar sin conexión (PWA)
+
+- Manifiesto web con nombre, colores e iconos 192 y 512.
+- Service worker que guarda la interfaz y los recursos la primera vez que se
+  abren; después la app funciona sin conexión.
+- Registro del service worker y enlaces de instalación en la página.
+- Pruebas de configuración de la PWA en `tests/pwa.test.js`.

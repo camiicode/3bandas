@@ -425,4 +425,5 @@ function fit() {
 }
 function resize() { fit(); size(); if ($('dPhoto').open) phDraw(); }
 window.addEventListener('resize', resize); cueUI(); stop(); fit(); size(); histUI(); if (document.fonts) document.fonts.ready.then(draw); find();
+if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
 window.__t = { get shots() { return vm.shots; }, get busy() { return vm.busy; }, st };
