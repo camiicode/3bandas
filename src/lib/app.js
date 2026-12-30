@@ -3,9 +3,54 @@ import * as E from './engine.js';
 import { search } from './solver.js';
 import { COL, NOM, INI, st, vm, save, ids, pos, num, esSalida } from './state.js';
 import { AC, initTable, size, draw, dock } from './table.js';
+import { layout, sheetVisibility } from './layout.js';
+import { photoToTable, applyH, detectBalls, fitBalls, warpImage } from './photo.js';
+import { shortcut, wheelForce } from './shortcuts.js';
+import { createHistory } from './history.js';
+import { encodePosition, shareUrl, readHash } from './share.js';
+import { positionKey, pushShot, formatWhen } from './shotlog.js';
 
 const $ = id => document.getElementById(id);
 const now = $('now');
+const NO_SHOT = 'No encontré una carambola con margen suficiente. Mueve un poco las bolas o prueba con el nivel Avanzado en Ajustes.';
+const isDesk = () => document.documentElement.classList.contains('desk');
+/* ---------- enlace con posición compartida ---------- */
+const shared = readHash(location.hash);
+if (shared) {
+  st.balls = shared.balls; st.cue = shared.cue; save();
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+}
+/* ---------- historial de posiciones ---------- */
+const hist = createHistory(30); hist.reset(st.balls);
+function histUI() { $('pUndo').disabled = !hist.canUndo(); $('pRedo').disabled = !hist.canRedo(); }
+function recordPos() { hist.record(st.balls); histUI(); }
+function applyPos(b) { st.balls = b; save(); find(); histUI(); }
+function undoPos() { const b = hist.undo(); if (b) applyPos(b); }
+function redoPos() { const b = hist.redo(); if (b) applyPos(b); }
+
+/* ---------- historial de jugadas de la sesión ---------- */
+let shotsLog = [];
+function logShot() {
+  const o = vm.shots[0]; if (!o) return;
+  const key = positionKey(st.cue, st.balls);
+  shotsLog = pushShot(shotsLog, { key, at: Date.now(), label: name(o.r), p: o.p, cue: st.cue, balls: JSON.parse(JSON.stringify(st.balls)) });
+}
+function histListUI() {
+  const box = $('histList'), now = Date.now();
+  if (!shotsLog.length) {
+    const p = document.createElement('p'); p.textContent = 'Aún no hay jugadas. Mueve las bolas o elige una posición para que aparezcan.'; p.style.margin = 0;
+    return box.replaceChildren(p);
+  }
+  box.replaceChildren(...shotsLog.map(e => {
+    const r = document.createElement('div'), b = document.createElement('button'); r.className = 'row';
+    b.textContent = `${e.label} · ${Math.round(e.p * 100)} % — ${formatWhen(now, e.at)}`;
+    b.onclick = () => {
+      st.cue = e.cue; cueUI(); st.balls = JSON.parse(JSON.stringify(e.balls));
+      recordPos(); save(); $('dHist').close(); find();
+    };
+    r.append(b); return r;
+  }));
+}
 
 /* ---------- comparar: varias jugadas a la vez ---------- */
 function good() { // las que superan 25 % y la mitad de la mejor; como mucho 3
@@ -24,7 +69,7 @@ function compare(v) {
 $('cmp').onclick = () => { if (vm.alts) { compare(false); dock(); draw(); } else compare(true); };
 
 /* ---------- búsqueda ---------- */
-function clear() { stop(); compare(false); $('cmp').disabled = true; vm.shots = []; vm.sel = -1; vm.cur = null; vm.tr = null; sheet(false); $('adj').hidden = true; vm.vary = false; $('side').hidden = true; bar(); $('list').textContent = ''; gauges(); }
+function clear() { stop(); compare(false); $('cmp').disabled = true; vm.shots = []; vm.sel = -1; vm.cur = null; vm.tr = null; sheet(false); $('adj').hidden = true; vm.vary = false; $('side').hidden = true; bar(); $('list').textContent = ''; $('ttl').textContent = ''; $('sub').textContent = ''; $('tips').replaceChildren(); gauges(); }
 function find() {
   clear(); E.setCloth(st.cl); const me = ++vm.job, it = search(pos().map(p => p.slice()), st.lv, esSalida(), st.plan === 'si'), pb = $('prog').firstElementChild;
   vm.busy = true; msg('Buscando jugadas…'); draw();
@@ -33,7 +78,7 @@ function find() {
     do r = it.next(); while (!r.done && performance.now() - t < 24);
     if (!r.done) { pb.style.width = (r.value * 100).toFixed(0) + '%'; return void setTimeout(step, 0); }
     vm.busy = false; pb.style.width = '0'; vm.shots = r.value; listing();
-    $('cmp').disabled = good().length < 2; if (vm.shots.length) pick(0); else msg('No encontré una carambola con margen suficiente. Mueve un poco las bolas o prueba con el nivel Avanzado en Ajustes.');
+    $('cmp').disabled = good().length < 2; if (vm.shots.length) { pick(0); logShot(); } else { msg(NO_SHOT); $('ttl').textContent = 'Sin jugadas'; $('sub').textContent = NO_SHOT; }
   })();
 }
 function msg(t) { now.children[0].textContent = ''; now.children[1].textContent = t; }
@@ -42,7 +87,11 @@ function bar() {
   $('prev').disabled = !o || vm.sel === 0; $('next').disabled = !o || vm.sel === vm.shots.length - 1; $('go').disabled = !o;
   if (o) { now.children[0].textContent = Math.round(o.p * 100) + '\u00a0%'; now.children[1].textContent = name(o.r) + ', ' + (vm.sel + 1) + '\u00a0de\u00a0' + vm.shots.length; }
 }
-function sheet(v) { $('low').hidden = $('shade').hidden = !v; if (v) { $('low').scrollTop = 0; const c = $('list').children[vm.sel]; if (c) c.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } }
+function sheet(v) {
+  const s = sheetVisibility(!!v, isDesk());
+  $('low').hidden = s.lowHidden; $('shade').hidden = s.shadeHidden;
+  if (v) { $('low').scrollTop = 0; const c = $('list').children[vm.sel]; if (c) c.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }
+}
 const L = c => c === 'L' ? 'larga' : 'corta';
 function name(r) {
   if (r.before >= 3) return 'Tres bandas antes'; if (r.before === 2) return 'Dos bandas antes'; if (r.before === 1) return 'Banda antes';
@@ -191,12 +240,24 @@ gA.addEventListener('pointermove', mv); ['pointerup', 'pointercancel'].forEach(n
 function cueUI() { $('cueC').setAttribute('fill', COL[st.cue]); $('cueT').textContent = st.cue === 'w' ? 'Blanca' : 'Amarilla'; }
 $('cue').onclick = () => { st.cue = st.cue === 'w' ? 'y' : 'w'; save(); cueUI(); find(); };
 document.querySelectorAll('dialog').forEach(d => { d.addEventListener('click', e => { if (e.target === d || e.target.hasAttribute('data-close')) d.close(); }); });
-const setB = b => { st.balls = JSON.parse(JSON.stringify(b)); save(); $('dPos').close(); find(); };
-$('bPos').onclick = () => { savedUI(); $('dPos').showModal(); };
+const setB = b => { st.balls = JSON.parse(JSON.stringify(b)); recordPos(); save(); $('dPos').close(); find(); };
+$('bPos').onclick = () => { savedUI(); $('pShare').textContent = 'Compartir posición'; $('dPos').showModal(); };
 $('pIni').onclick = () => { st.cue = 'w'; cueUI(); setB(INI); };
 $('pMir').onclick = () => { const b = {}; for (const n in st.balls) b[n] = [E.W - st.balls[n][0], st.balls[n][1]]; setB(b); };
 $('pRnd').onclick = () => { let b; const q = () => [.05 + Math.random() * (E.W - .1), .05 + Math.random() * (E.H - .1)], d = (x, y) => Math.hypot(x[0] - y[0], x[1] - y[1]); do b = { w: q(), y: q(), r: q() }; while (d(b.w, b.y) < .1 || d(b.w, b.r) < .1 || d(b.y, b.r) < .1); setB(b); };
 $('pSave').onclick = () => { st.sn = (st.sn || 0) + 1; st.saved.unshift({ n: 'Posición ' + st.sn, b: JSON.parse(JSON.stringify(st.balls)), c: st.cue }); save(); savedUI(); };
+$('pUndo').onclick = undoPos; $('pRedo').onclick = redoPos;
+$('pHist').onclick = () => { histListUI(); $('dPos').close(); $('dHist').showModal(); };
+$('pShare').onclick = async () => {
+  const btn = $('pShare'), url = shareUrl(location.href, encodePosition(st.balls, st.cue));
+  try {
+    if (navigator.share) { await navigator.share({ title: '3 Bandas', text: 'Mira esta posición de tres bandas', url }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  try {
+    await navigator.clipboard.writeText(url);
+    btn.textContent = 'Enlace copiado'; setTimeout(() => { btn.textContent = 'Compartir posición'; }, 1800);
+  } catch (e) { window.prompt('Copia este enlace para compartir la posición:', url); }
+};
 function savedUI() {
   if (!st.saved.length) { const p = document.createElement('p'); p.textContent = 'Aún no has guardado ninguna.'; p.style.margin = 0; return $('saved').replaceChildren(p); }
   $('saved').replaceChildren(...st.saved.map((s, i) => {
@@ -204,16 +265,197 @@ function savedUI() {
     a.textContent = s.n; a.onclick = () => { st.cue = s.c; cueUI(); setB(s.b); }; x.textContent = 'Borrar'; x.onclick = () => { st.saved.splice(i, 1); save(); savedUI(); }; r.append(a, x); return r;
   }));
 }
-let dirty = false;
+let dirty = false, rotated = false;
 function seg(id, key) { const u = () => [...$(id).children].forEach(b => b.setAttribute('aria-pressed', b.dataset.v === st[key])); [...$(id).children].forEach(b => { b.onclick = () => { if (st[key] !== b.dataset.v) { st[key] = b.dataset.v; dirty = true; save(); u(); } }; }); u(); }
 seg('sPl', 'plan'); seg('sLv', 'lv'); seg('sCl', 'cl');
 $('bSet').onclick = () => $('dSet').showModal(); $('dSet').addEventListener('close', () => { if (dirty) { dirty = false; find(); } });
+
+/* ---------- importar foto ---------- */
+const ph = { img: null, iw: 0, ih: 0, data: null, corners: [], balls: null, drag: null, view: null };
+const phCv = $('phCv'), phCtx = phCv.getContext('2d'), PH_KINDS = ['w', 'y', 'r'];
+function phLayout() {
+  const r = phCv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const cw = Math.max(1, Math.round(r.width)), ch = Math.max(1, Math.round(r.height));
+  if (phCv.width !== Math.round(cw * dpr) || phCv.height !== Math.round(ch * dpr)) { phCv.width = Math.round(cw * dpr); phCv.height = Math.round(ch * dpr); }
+  phCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { cw, ch };
+}
+function phView() {
+  const { cw, ch } = phLayout();
+  if (!ph.img) return { cw, ch, dw: 0, dh: 0, ox: 0, oy: 0 };
+  const asp = ph.iw / ph.ih;
+  // margen lateral para marcar esquinas fuera de la foto (mesas cortadas)
+  const dw = Math.min(cw / 1.72, ch * 0.96 * asp), dh = dw / asp;
+  return { cw, ch, dw, dh, ox: (cw - dw) / 2, oy: (ch - dh) / 2 };
+}
+const phToCv = (p, v) => [v.ox + p.x * v.dw / ph.iw, v.oy + p.y * v.dh / ph.ih];
+const cvToPh = (x, y, v) => ({ x: (x - v.ox) * ph.iw / v.dw, y: (y - v.oy) * ph.ih / v.dh });
+function phDraw() {
+  const v = ph.view = phView();
+  phCtx.clearRect(0, 0, v.cw, v.ch); phCtx.fillStyle = '#120d0a'; phCtx.fillRect(0, 0, v.cw, v.ch);
+  if (!ph.img) return;
+  phCtx.drawImage(ph.img, v.ox, v.oy, v.dw, v.dh);
+  if (ph.corners.length === 4) {
+    phCtx.beginPath(); ph.corners.forEach((p, i) => { const [x, y] = phToCv(p, v); i ? phCtx.lineTo(x, y) : phCtx.moveTo(x, y); }); phCtx.closePath();
+    phCtx.strokeStyle = '#6db9e8cc'; phCtx.lineWidth = 2; phCtx.setLineDash([6, 4]); phCtx.stroke(); phCtx.setLineDash([]);
+  }
+  if (ph.balls) for (const k of PH_KINDS) {
+    const p = ph.balls[k]; if (!p) continue; const [x, y] = phToCv(p, v);
+    phCtx.beginPath(); phCtx.arc(x, y, 11, 0, 7); phCtx.fillStyle = COL[k]; phCtx.fill();
+    phCtx.lineWidth = 2.5; phCtx.strokeStyle = '#111'; phCtx.stroke();
+    phCtx.lineWidth = 1.5; phCtx.strokeStyle = '#fff'; phCtx.beginPath(); phCtx.arc(x, y, 11, 0, 7); phCtx.stroke();
+  }
+  ph.corners.forEach((p, i) => {
+    const [x, y] = phToCv(p, v);
+    phCtx.beginPath(); phCtx.arc(x, y, 13, 0, 7); phCtx.fillStyle = '#f0b93a'; phCtx.fill();
+    phCtx.lineWidth = 2; phCtx.strokeStyle = '#241a05'; phCtx.stroke();
+    phCtx.fillStyle = '#241a05'; phCtx.font = '600 15px "Barlow Condensed", sans-serif'; phCtx.textAlign = 'center'; phCtx.textBaseline = 'middle'; phCtx.fillText(String(i + 1), x, y + 1);
+  });
+}
+function phMove(e) {
+  if (!ph.drag) return; const r = phCv.getBoundingClientRect(), v = ph.view;
+  const p = cvToPh(e.clientX - r.left, e.clientY - r.top, v);
+  if (ph.drag.type === 'corner') {
+    ph.corners[ph.drag.i] = { x: Math.min(Math.max(p.x, -ph.iw), ph.iw * 2), y: Math.min(Math.max(p.y, 0), ph.ih) };
+    if (ph.balls) $('phMsg').textContent = 'Esquinas ajustadas. Toca «Detectar bolas» si quieres recalcular, o «Usar posición». ';
+  } else ph.balls[ph.drag.k] = { x: Math.min(Math.max(p.x, 0), ph.iw), y: Math.min(Math.max(p.y, 0), ph.ih) };
+  phDraw();
+}
+phCv.addEventListener('pointerdown', e => {
+  if (!ph.img) return; const r = phCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, v = ph.view;
+  let hit = null;
+  if (ph.balls) for (const k of PH_KINDS) { const [bx, by] = phToCv(ph.balls[k], v); if (Math.hypot(x - bx, y - by) <= 20) { hit = { type: 'ball', k }; break; } }
+  if (!hit) ph.corners.forEach((p, i) => { const [bx, by] = phToCv(p, v); if (!hit && Math.hypot(x - bx, y - by) <= 22) hit = { type: 'corner', i }; });
+  if (!hit) return; e.preventDefault(); try { phCv.setPointerCapture(e.pointerId); } catch (_) {}
+  ph.drag = hit; phMove(e);
+});
+phCv.addEventListener('pointermove', phMove);
+['pointerup', 'pointercancel'].forEach(n => phCv.addEventListener(n, () => { ph.drag = null; }));
+function phLoad(file) {
+  if (!file) return;
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => {
+    URL.revokeObjectURL(url);
+    const max = 900, sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    ph.iw = Math.max(1, Math.round(img.naturalWidth * sc)); ph.ih = Math.max(1, Math.round(img.naturalHeight * sc));
+    const c = document.createElement('canvas'); c.width = ph.iw; c.height = ph.ih;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0, ph.iw, ph.ih);
+    ph.data = g.getImageData(0, 0, ph.iw, ph.ih).data;
+    ph.img = c; ph.balls = null;
+    ph.corners = [{ x: ph.iw * 0.14, y: ph.ih * 0.18 }, { x: ph.iw * 0.86, y: ph.ih * 0.18 }, { x: ph.iw * 0.86, y: ph.ih * 0.82 }, { x: ph.iw * 0.14, y: ph.ih * 0.82 }];
+    $('phDetect').disabled = false; $('phApply').disabled = true; $('phExport').disabled = true;
+    $('phMsg').textContent = '1. Arrastra los 4 puntos a las esquinas del paño. Si la mesa sale cortada, pon las esquinas que faltan en el margen. 2. Toca «Detectar bolas».';
+    phDraw();
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); $('phMsg').textContent = 'No se pudo abrir esa foto. Prueba con otra.'; };
+  img.src = url;
+}
+$('phFile').onchange = e => { const f = e.target.files && e.target.files[0]; phLoad(f); e.target.value = ''; };
+$('phPick').onclick = () => $('phFile').click();
+$('phDetect').onclick = () => {
+  if (!ph.img) return;
+  const r = detectBalls(ph.data, ph.iw, ph.ih, ph.corners), v = ph.view;
+  const mid = ph.corners.reduce((a, p) => ({ x: a.x + p.x / 4, y: a.y + p.y / 4 }), { x: 0, y: 0 });
+  ph.balls = {}; let found = 0;
+  PH_KINDS.forEach((k, i) => {
+    if (r[k] && r[k].px) { ph.balls[k] = { x: r[k].px.x, y: r[k].px.y }; found++; }
+    else ph.balls[k] = { x: mid.x + (i - 1) * Math.max(16, v.dw * 0.05), y: mid.y };
+  });
+  $('phApply').disabled = false; $('phExport').disabled = false;
+  $('phMsg').textContent = `Bolas detectadas: ${found} de 3. ` + (found < 3 ? 'Arrastra las marcas que falten hasta cada bola. ' : 'Si alguna no quedó justo, arrástrala. ') + 'Después toca «Usar posición».';
+  phDraw();
+};
+$('phApply').onclick = () => {
+  if (!ph.img || !ph.balls) return;
+  const M = photoToTable(ph.corners), raw = {};
+  for (const k of PH_KINDS) { const p = ph.balls[k], [x, y] = applyH(M, p.x, p.y); raw[k] = { x, y }; }
+  const b = fitBalls(raw);
+  st.balls = { w: [b.w.x, b.w.y], y: [b.y.x, b.y.y], r: [b.r.x, b.r.y] };
+  recordPos(); save(); $('dPhoto').close(); find();
+};
+$('phExport').onclick = () => {
+  if (!ph.img || !ph.balls) return;
+  const outW = 600, outH = 1200;
+  const pixels = warpImage(ph.data, ph.iw, ph.ih, ph.corners, outW, outH);
+  const c = document.createElement('canvas'); c.width = outW; c.height = outH;
+  const g = c.getContext('2d'); g.putImageData(new ImageData(pixels, outW, outH), 0, 0);
+  const M = photoToTable(ph.corners), rad = E.R / E.W * outW * 1.35;
+  for (const k of PH_KINDS) {
+    const p = ph.balls[k]; if (!p) continue;
+    const [tx, ty] = applyH(M, p.x, p.y), x = tx / E.W * outW, y = (1 - ty / E.H) * outH;
+    g.beginPath(); g.arc(x, y, rad, 0, 7); g.fillStyle = COL[k]; g.fill();
+    g.lineWidth = 3; g.strokeStyle = '#1a120c'; g.stroke();
+    g.lineWidth = 2; g.strokeStyle = '#fff'; g.beginPath(); g.arc(x, y, rad, 0, 7); g.stroke();
+  }
+  g.fillStyle = 'rgba(21,17,14,.86)'; g.fillRect(0, outH - 62, outW, 62);
+  g.fillStyle = '#f3eadb'; g.font = '600 24px "Barlow Condensed", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('3 Bandas · posición desde una foto', outW / 2, outH - 32);
+  g.strokeStyle = '#f0b93a'; g.lineWidth = 3; g.strokeRect(4, 4, outW - 8, outH - 8);
+  const a = document.createElement('a'); a.download = 'tres-bandas-foto.png'; a.href = c.toDataURL('image/png');
+  document.body.appendChild(a); a.click(); a.remove();
+};
+$('pPhoto').onclick = () => {
+  $('dPos').close(); $('dPhoto').showModal();
+  ph.img = null; ph.balls = null; ph.corners = []; ph.drag = null;
+  $('phDetect').disabled = true; $('phApply').disabled = true; $('phExport').disabled = true;
+  $('phMsg').textContent = 'Elige una foto de la mesa. Se procesa en tu dispositivo; no se sube a ningún lado.';
+  phDraw(); $('phFile').click();
+};
+$('dPhoto').addEventListener('close', () => { ph.drag = null; ph.img = null; ph.balls = null; phDraw(); });
+
+/* ---------- atajos de escritorio ---------- */
+document.addEventListener('keydown', e => {
+  if (document.querySelector('dialog[open]')) return;
+  const tag = e.target && e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  const a = shortcut(e.key, e);
+  if (!a) return;
+  if (a === 'undo') { undoPos(); e.preventDefault(); }
+  else if (a === 'redo') { redoPos(); e.preventDefault(); }
+  else if (a === 'prev' || a === 'next') {
+    const i = vm.sel + (a === 'next' ? 1 : -1);
+    if (i >= 0 && i < vm.shots.length) { pick(i); e.preventDefault(); }
+  } else if (a === 'play') {
+    if (vm.shots[vm.sel] && !$('go').disabled) { $('go').onclick(); e.preventDefault(); }
+  } else if (a === 'compare') {
+    if (!$('cmp').disabled) { $('cmp').onclick(); e.preventDefault(); }
+  } else if (a === 'vary') {
+    if (vm.shots[vm.sel]) { e.preventDefault(); if (vm.vary) $('fin').onclick(); else $('var').onclick(); }
+  } else if (a === 'apply') {
+    if (vm.vary) { $('fin').onclick(); e.preventDefault(); }
+  } else if (a === 'close') {
+    if (vm.vary) $('fin').onclick();
+    else if (!$('low').hidden) sheet(false);
+  }
+});
+$('stage').addEventListener('wheel', e => {
+  if (!vm.shots[vm.sel] || document.querySelector('dialog[open]')) return;
+  e.preventDefault();
+  if (!vm.vary) { setVar(true); draw(); }
+  const el = $('rV'), val = wheelForce(+el.value, e.deltaY);
+  if (val !== +el.value) { el.value = val; $('rV').oninput({ target: el }); }
+}, { passive: false });
+$('tb').addEventListener('contextmenu', e => {
+  if (!vm.shots[vm.sel] || document.querySelector('dialog[open]')) return;
+  e.preventDefault();
+  if (vm.vary) $('fin').onclick();
+});
 
 /* ---------- inicio ---------- */
 initTable({
   onStop: () => stop(),
   onEdit: () => { vm.job++; clear(); },
-  onEnd: () => { save(); find(); }
+  onEnd: () => { recordPos(); save(); find(); }
 });
-window.addEventListener('resize', size); cueUI(); stop(); size(); if (document.fonts) document.fonts.ready.then(draw); find();
+function fit() {
+  const L = layout(window.innerWidth, window.innerHeight);
+  document.documentElement.classList.toggle('desk', L.desktop);
+  document.documentElement.style.setProperty('--panel-w', L.panelW + 'px');
+  const s = sheetVisibility(false, L.desktop);
+  $('low').hidden = s.lowHidden; $('shade').hidden = s.shadeHidden;
+}
+function resize() { fit(); rotated = size(st.rot); $('rot').setAttribute('aria-pressed', rotated); if ($('dPhoto').open) phDraw(); }
+$('rot').onclick = () => { st.rot = rotated ? 'v' : 'h'; save(); rotated = size(st.rot); $('rot').setAttribute('aria-pressed', rotated); };
+window.addEventListener('resize', resize); cueUI(); stop(); fit(); rotated = size(st.rot); $('rot').setAttribute('aria-pressed', rotated); histUI(); if (document.fonts) document.fonts.ready.then(draw); find();
+if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
 window.__t = { get shots() { return vm.shots; }, get busy() { return vm.busy; }, st };

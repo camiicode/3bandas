@@ -8,9 +8,13 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "test": "node --test",
     "astro": "astro"
   },
   "dependencies": {
     "astro": "^7.5.5"
+  },
+  "devDependencies": {
+    "jpeg-js": "^0.4.4"
   }
 }
