@@ -6,6 +6,11 @@ Las versiones siguen `MILESTONE-X.Y.Z` y `HOTFIX-X.Y.Z`.
 
 ## [Unreleased]
 
+### Added — MILESTONE-1.7.0
+
+- App instalable y sin conexión (PWA): manifiesto web, iconos 192 y 512 y
+  service worker que guarda la interfaz y los recursos tras la primera visita.
+
 ### Added — MILESTONE-1.6.0
 
 - Exportar la foto procesada: vista superior de la mesa corregida con las bolas

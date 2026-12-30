@@ -18,6 +18,7 @@ Calcula carambolas a tres bandas sobre una mesa de match (1,42 × 2,84 m), estim
 - **Deshacer`:** vuelve a una posición anterior o rehace el cambio con los botones de «Posición» o con Ctrl+Z / Ctrl+Y.
 - **Compartir`:** genera un enlace con la posición actual (`#p=...`) para enviarlo por WhatsApp, correo o donde quieras.
 - **Guardar`:** las posiciones y los ajustes se guardan en el navegador (`localStorage`). No hay servidor ni base de datos.
+- **Sin conexión`:** la app es instalable (PWA). Después de la primera visita puedes abrirla sin internet desde el móvil o el escritorio.
 
 ## Desarrollo
 
@@ -45,6 +46,9 @@ El proyecto sigue las reglas de [camiicode/camiicoderules](https://github.com/ca
 ```text
 public/
   favicon.svg
+  manifest.webmanifest  manifiesto de la PWA
+  sw.js             service worker (caché sin conexión)
+  icons/            iconos 192 y 512
   fonts/            fuentes Barlow (woff2)
 src/
   pages/index.astro  página única (HTML)
@@ -65,6 +69,7 @@ tests/
   shortcuts.test.js  pruebas de atajos de teclado y rueda
   history.test.js    pruebas del historial de posiciones
   share.test.js      pruebas de compartir posición con enlace
+  pwa.test.js        pruebas del manifiesto y el service worker
   photo.test.js      pruebas de homografía y detección de bolas (3 fotos de ejemplo)
 ```
 
