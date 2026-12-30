@@ -7,6 +7,7 @@ Calcula carambolas a tres bandas sobre una mesa de match (1,42 × 2,84 m), estim
 ## Cómo funciona
 
 - **Mesa`:`** arrastra cualquier bola con el dedo o el ratón para cambiar la posición.
+- **Foto`:`** en «Posición» puedes elegir una foto de la mesa, marcar las 4 esquinas del paño y detectar las bolas por color. Todo ocurre en el navegador.
 - **Buscador`:** simula la física de las bolas (rodadura, efecto, bandas, choque) y busca las mejores carambolas. Funciona por etapas para no congelar la pantalla.
 - **Ayudas`:** indica el ataque, la cantidad de bola, la fuerza, el diamante de la banda y consejos de la jugada.
 - **Comparar`:** muestra varias jugadas a la vez en la mesa.
@@ -50,10 +51,12 @@ src/
     solver.js        buscador de carambolas y estimación de acierto
     state.js         constantes, estado guardado y estado de la vista
     layout.js        reglas de composición adaptable (móvil y escritorio)
+    photo.js         homografía de la foto y detección de bolas por color
     table.js         dibujo de la mesa en canvas y arrastre de bolas
     app.js           controles, paneles, animación y ajustes
 tests/
   layout.test.js     pruebas de las reglas de composición
+  photo.test.js      pruebas de homografía y detección de bolas (3 fotos de ejemplo)
 ```
 
 Construido con [Astro](https://astro.build). El resultado es un sitio estático.

@@ -19,8 +19,6 @@ Hoja de ruta de 3 Bandas. Los nombres siguen las reglas de
 - Plantillas de Pull Request e Issue.
 - Ramas `master` y `dev`. Pruebas con `node --test`.
 
-## En curso
-
 ### MILESTONE-1.1.0 — Vista adaptable para escritorio
 
 - En pantallas anchas (≥ 1024 × 560) la mesa ocupa la izquierda y las jugadas y
@@ -28,12 +26,16 @@ Hoja de ruta de 3 Bandas. Los nombres siguen las reglas de
 - Los diálogos se centran en escritorio.
 - En móvil todo queda igual: hoja inferior y mesa a pantalla completa.
 - Reglas de composición en `src/lib/layout.js` con pruebas unitarias.
+- Cerrado con el Pull Request #1.
 
-## Siguiente
+## En curso
 
 ### MILESTONE-1.2.0 — Importar foto para ubicar las bolas
 
 - Cargar una foto de la mesa desde el dispositivo (sin servidor).
-- Marcar las cuatro esquinas de la mesa como referencia.
-- Detectar las bolas por color y permitir ajuste manual.
+- Marcar las cuatro esquinas de la mesa como referencia, también fuera de la
+  foto si la mesa sale cortada.
+- Corregir la perspectiva con una homografía y detectar las bolas por color.
+- Permitir ajustar a mano las esquinas y las bolas antes de confirmar.
 - Guardar la posición resultante en `localStorage`, como las demás posiciones.
+- Pruebas con tres fotos de ejemplo en `src/assets/` y con una imagen sintética.

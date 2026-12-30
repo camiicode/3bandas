@@ -84,4 +84,11 @@ html.desk #list{margin:0 -18px;padding:0 18px 2px}
 html.desk #hide{display:none}
 html.desk #bar,html.desk #alt{max-width:720px}
 html.desk dialog{margin:auto;max-width:520px;max-height:82%;border-radius:16px;padding:20px 22px 22px}
+/* Importar foto: lienzo con la foto, esquinas y bolas arrastrables. */
+dialog.photo{max-width:720px;max-height:94%;padding:14px 14px calc(16px + env(safe-area-inset-bottom))}
+dialog.photo #phCv{display:block;width:100%;height:clamp(220px,48vh,560px);background:#120d0a;border:1px solid var(--line);border-radius:10px;touch-action:none;cursor:crosshair}
+dialog.photo #phMsg{min-height:2.8em;margin:8px 0;font-size:14px;line-height:1.35}
+dialog.photo .seg{margin-top:8px}
+html.desk dialog.photo{max-width:760px;height:auto}
+html.desk dialog.photo #phCv{height:min(62vh,620px)}
 [hidden]{display:none!important}

@@ -18,6 +18,7 @@ Guía para agentes de IA que trabajen en este repositorio. Sigue las reglas de
 - Commits atómicos con Conventional Commits (`feat`, `fix`, `test`, `docs`, `refactor`, `chore`).
 - No inventes nombres de milestone. Usa solo `MILESTONE-X.Y.Z` y `HOTFIX-X.Y.Z`.
 - No agregues dependencias sin necesidad. El proyecto usa solo Astro y Node.
+  `jpeg-js` es solo de desarrollo, para decodificar las fotos en las pruebas.
 - No borres código sin comprobar sus dependencias. No sobrescribas cambios humanos.
 - No toques archivos fuera del alcance pedido.
 - Pide autorización antes de operaciones destructivas (borrar datos, reescribir historia, etc.).
@@ -25,7 +26,7 @@ Guía para agentes de IA que trabajen en este repositorio. Sigue las reglas de
 ## Principios
 
 - Separación de responsabilidades: física (`engine`), búsqueda (`solver`), estado
-  (`state`), mesa (`table`), interfaz (`app`) y composición (`layout`).
+  (`state`), mesa (`table`), interfaz (`app`), composición (`layout`) y foto (`photo`).
 - Funciones puras y pequeñas cuando sea posible. `layout.js` no depende del DOM.
 - Seguridad y accesibilidad: sin HTML dinámico con datos externos, controles con
   etiqueta y foco visible.

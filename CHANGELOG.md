@@ -6,6 +6,16 @@ Las versiones siguen `MILESTONE-X.Y.Z` y `HOTFIX-X.Y.Z`.
 
 ## [Unreleased]
 
+### Added — MILESTONE-1.2.0
+
+- Importar una foto de la mesa para ubicar las bolas: se marcan las cuatro esquinas
+  del paño, se corrige la perspectiva con una homografía y se detectan las bolas
+  blanca, amarilla y roja por color.
+- Ajuste manual de esquinas y bolas antes de confirmar. La posición se guarda en
+  `localStorage` como las demás.
+- Módulo `src/lib/photo.js` con pruebas unitarias y pruebas con fotos reales
+  (`tests/photo.test.js`, `jpeg-js` solo como dependencia de desarrollo).
+
 ### Added — MILESTONE-1.1.0
 
 - Reglas de composición adaptable en `src/lib/layout.js` con pruebas unitarias.

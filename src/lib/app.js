@@ -4,6 +4,7 @@ import { search } from './solver.js';
 import { COL, NOM, INI, st, vm, save, ids, pos, num, esSalida } from './state.js';
 import { AC, initTable, size, draw, dock } from './table.js';
 import { layout } from './layout.js';
+import { photoToTable, applyH, detectBalls, fitBalls } from './photo.js';
 
 const $ = id => document.getElementById(id);
 const now = $('now');
@@ -212,6 +213,118 @@ function seg(id, key) { const u = () => [...$(id).children].forEach(b => b.setAt
 seg('sPl', 'plan'); seg('sLv', 'lv'); seg('sCl', 'cl');
 $('bSet').onclick = () => $('dSet').showModal(); $('dSet').addEventListener('close', () => { if (dirty) { dirty = false; find(); } });
 
+/* ---------- importar foto ---------- */
+const ph = { img: null, iw: 0, ih: 0, data: null, corners: [], balls: null, drag: null, view: null };
+const phCv = $('phCv'), phCtx = phCv.getContext('2d'), PH_KINDS = ['w', 'y', 'r'];
+function phLayout() {
+  const r = phCv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const cw = Math.max(1, Math.round(r.width)), ch = Math.max(1, Math.round(r.height));
+  if (phCv.width !== Math.round(cw * dpr) || phCv.height !== Math.round(ch * dpr)) { phCv.width = Math.round(cw * dpr); phCv.height = Math.round(ch * dpr); }
+  phCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { cw, ch };
+}
+function phView() {
+  const { cw, ch } = phLayout();
+  if (!ph.img) return { cw, ch, dw: 0, dh: 0, ox: 0, oy: 0 };
+  const asp = ph.iw / ph.ih;
+  // margen lateral para marcar esquinas fuera de la foto (mesas cortadas)
+  const dw = Math.min(cw / 1.72, ch * 0.96 * asp), dh = dw / asp;
+  return { cw, ch, dw, dh, ox: (cw - dw) / 2, oy: (ch - dh) / 2 };
+}
+const phToCv = (p, v) => [v.ox + p.x * v.dw / ph.iw, v.oy + p.y * v.dh / ph.ih];
+const cvToPh = (x, y, v) => ({ x: (x - v.ox) * ph.iw / v.dw, y: (y - v.oy) * ph.ih / v.dh });
+function phDraw() {
+  const v = ph.view = phView();
+  phCtx.clearRect(0, 0, v.cw, v.ch); phCtx.fillStyle = '#120d0a'; phCtx.fillRect(0, 0, v.cw, v.ch);
+  if (!ph.img) return;
+  phCtx.drawImage(ph.img, v.ox, v.oy, v.dw, v.dh);
+  if (ph.corners.length === 4) {
+    phCtx.beginPath(); ph.corners.forEach((p, i) => { const [x, y] = phToCv(p, v); i ? phCtx.lineTo(x, y) : phCtx.moveTo(x, y); }); phCtx.closePath();
+    phCtx.strokeStyle = '#6db9e8cc'; phCtx.lineWidth = 2; phCtx.setLineDash([6, 4]); phCtx.stroke(); phCtx.setLineDash([]);
+  }
+  if (ph.balls) for (const k of PH_KINDS) {
+    const p = ph.balls[k]; if (!p) continue; const [x, y] = phToCv(p, v);
+    phCtx.beginPath(); phCtx.arc(x, y, 11, 0, 7); phCtx.fillStyle = COL[k]; phCtx.fill();
+    phCtx.lineWidth = 2.5; phCtx.strokeStyle = '#111'; phCtx.stroke();
+    phCtx.lineWidth = 1.5; phCtx.strokeStyle = '#fff'; phCtx.beginPath(); phCtx.arc(x, y, 11, 0, 7); phCtx.stroke();
+  }
+  ph.corners.forEach((p, i) => {
+    const [x, y] = phToCv(p, v);
+    phCtx.beginPath(); phCtx.arc(x, y, 13, 0, 7); phCtx.fillStyle = '#f0b93a'; phCtx.fill();
+    phCtx.lineWidth = 2; phCtx.strokeStyle = '#241a05'; phCtx.stroke();
+    phCtx.fillStyle = '#241a05'; phCtx.font = '600 15px "Barlow Condensed", sans-serif'; phCtx.textAlign = 'center'; phCtx.textBaseline = 'middle'; phCtx.fillText(String(i + 1), x, y + 1);
+  });
+}
+function phMove(e) {
+  if (!ph.drag) return; const r = phCv.getBoundingClientRect(), v = ph.view;
+  const p = cvToPh(e.clientX - r.left, e.clientY - r.top, v);
+  if (ph.drag.type === 'corner') {
+    ph.corners[ph.drag.i] = { x: Math.min(Math.max(p.x, -ph.iw), ph.iw * 2), y: Math.min(Math.max(p.y, 0), ph.ih) };
+    if (ph.balls) $('phMsg').textContent = 'Esquinas ajustadas. Toca «Detectar bolas» si quieres recalcular, o «Usar posición». ';
+  } else ph.balls[ph.drag.k] = { x: Math.min(Math.max(p.x, 0), ph.iw), y: Math.min(Math.max(p.y, 0), ph.ih) };
+  phDraw();
+}
+phCv.addEventListener('pointerdown', e => {
+  if (!ph.img) return; const r = phCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, v = ph.view;
+  let hit = null;
+  if (ph.balls) for (const k of PH_KINDS) { const [bx, by] = phToCv(ph.balls[k], v); if (Math.hypot(x - bx, y - by) <= 20) { hit = { type: 'ball', k }; break; } }
+  if (!hit) ph.corners.forEach((p, i) => { const [bx, by] = phToCv(p, v); if (!hit && Math.hypot(x - bx, y - by) <= 22) hit = { type: 'corner', i }; });
+  if (!hit) return; e.preventDefault(); try { phCv.setPointerCapture(e.pointerId); } catch (_) {}
+  ph.drag = hit; phMove(e);
+});
+phCv.addEventListener('pointermove', phMove);
+['pointerup', 'pointercancel'].forEach(n => phCv.addEventListener(n, () => { ph.drag = null; }));
+function phLoad(file) {
+  if (!file) return;
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => {
+    URL.revokeObjectURL(url);
+    const max = 900, sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    ph.iw = Math.max(1, Math.round(img.naturalWidth * sc)); ph.ih = Math.max(1, Math.round(img.naturalHeight * sc));
+    const c = document.createElement('canvas'); c.width = ph.iw; c.height = ph.ih;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0, ph.iw, ph.ih);
+    ph.data = g.getImageData(0, 0, ph.iw, ph.ih).data;
+    ph.img = c; ph.balls = null;
+    ph.corners = [{ x: ph.iw * 0.14, y: ph.ih * 0.18 }, { x: ph.iw * 0.86, y: ph.ih * 0.18 }, { x: ph.iw * 0.86, y: ph.ih * 0.82 }, { x: ph.iw * 0.14, y: ph.ih * 0.82 }];
+    $('phDetect').disabled = false; $('phApply').disabled = true;
+    $('phMsg').textContent = '1. Arrastra los 4 puntos a las esquinas del paño. Si la mesa sale cortada, pon las esquinas que faltan en el margen. 2. Toca «Detectar bolas».';
+    phDraw();
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); $('phMsg').textContent = 'No se pudo abrir esa foto. Prueba con otra.'; };
+  img.src = url;
+}
+$('phFile').onchange = e => { const f = e.target.files && e.target.files[0]; phLoad(f); e.target.value = ''; };
+$('phPick').onclick = () => $('phFile').click();
+$('phDetect').onclick = () => {
+  if (!ph.img) return;
+  const r = detectBalls(ph.data, ph.iw, ph.ih, ph.corners), v = ph.view;
+  const mid = ph.corners.reduce((a, p) => ({ x: a.x + p.x / 4, y: a.y + p.y / 4 }), { x: 0, y: 0 });
+  ph.balls = {}; let found = 0;
+  PH_KINDS.forEach((k, i) => {
+    if (r[k] && r[k].px) { ph.balls[k] = { x: r[k].px.x, y: r[k].px.y }; found++; }
+    else ph.balls[k] = { x: mid.x + (i - 1) * Math.max(16, v.dw * 0.05), y: mid.y };
+  });
+  $('phApply').disabled = false;
+  $('phMsg').textContent = `Bolas detectadas: ${found} de 3. ` + (found < 3 ? 'Arrastra las marcas que falten hasta cada bola. ' : 'Si alguna no quedó justo, arrástrala. ') + 'Después toca «Usar posición».';
+  phDraw();
+};
+$('phApply').onclick = () => {
+  if (!ph.img || !ph.balls) return;
+  const M = photoToTable(ph.corners), raw = {};
+  for (const k of PH_KINDS) { const p = ph.balls[k], [x, y] = applyH(M, p.x, p.y); raw[k] = { x, y }; }
+  const b = fitBalls(raw);
+  st.balls = { w: [b.w.x, b.w.y], y: [b.y.x, b.y.y], r: [b.r.x, b.r.y] };
+  save(); $('dPhoto').close(); find();
+};
+$('pPhoto').onclick = () => {
+  $('dPos').close(); $('dPhoto').showModal();
+  ph.img = null; ph.balls = null; ph.corners = []; ph.drag = null;
+  $('phDetect').disabled = true; $('phApply').disabled = true;
+  $('phMsg').textContent = 'Elige una foto de la mesa. Se procesa en tu dispositivo; no se sube a ningún lado.';
+  phDraw(); $('phFile').click();
+};
+$('dPhoto').addEventListener('close', () => { ph.drag = null; ph.img = null; ph.balls = null; phDraw(); });
+
 /* ---------- inicio ---------- */
 initTable({
   onStop: () => stop(),
@@ -224,6 +337,6 @@ function fit() {
   document.documentElement.style.setProperty('--panel-w', L.panelW + 'px');
   if (L.desktop) { $('low').hidden = false; $('shade').hidden = true; } else $('low').hidden = true;
 }
-function resize() { fit(); size(); }
+function resize() { fit(); size(); if ($('dPhoto').open) phDraw(); }
 window.addEventListener('resize', resize); cueUI(); stop(); fit(); size(); if (document.fonts) document.fonts.ready.then(draw); find();
 window.__t = { get shots() { return vm.shots; }, get busy() { return vm.busy; }, st };

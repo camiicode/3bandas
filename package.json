@@ -13,5 +13,8 @@
   },
   "dependencies": {
     "astro": "^7.5.5"
+  },
+  "devDependencies": {
+    "jpeg-js": "^0.4.4"
   }
 }
