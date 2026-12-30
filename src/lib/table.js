@@ -1,27 +1,44 @@
 /* Mesa: dibujo en canvas y arrastre de bolas. */
 import * as E from './engine.js';
 import { RAIL, TW, TH, COL, st, vm, ids, pos } from './state.js';
-import { layout, fitTable } from './layout.js';
+import { layout, fitTable, chooseRotation } from './layout.js';
 
 const cv = document.getElementById('tb'), g = cv.getContext('2d'), stage = document.getElementById('stage');
-let k = 1, cw = 0, ch = 0, ox = 0, oy = 0;
+let k = 1, cw = 0, ch = 0, ox = 0, oy = 0, rot = false;
 const cbs = { onStop() {}, onEdit() {}, onEnd() {} };
 
 export const AC = ['#ffffff', '#ffd84d', '#ffa184', '#9df29b'];
 
 export function initTable(callbacks) { Object.assign(cbs, callbacks); }
 
-export function size() {
-  const L = layout(stage.clientWidth, stage.clientHeight), f = fitTable(L.stageW, L.stageH, TW, TH, L.pad, L.top, L.bottom);
+/* Calcula tamaño y orientación. mode: 'auto' (la más grande), 'h' girada
+   u horizontal, 'v' vertical. Devuelve true si quedó girada 90°. */
+export function size(mode = 'auto') {
+  const L = layout(stage.clientWidth, stage.clientHeight);
+  rot = mode === 'h' ? true : mode === 'v' ? false : chooseRotation(L.stageW, L.stageH, TW, TH, L.pad, L.top, L.bottom);
+  const f = fitTable(L.stageW, L.stageH, TW, TH, L.pad, L.top, L.bottom, rot);
   cw = L.stageW; ch = L.stageH; k = f.k; ox = f.ox; oy = f.oy;
   const q = window.devicePixelRatio || 1; cv.width = cw * q; cv.height = ch * q; cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
   g.setTransform(q, 0, 0, q, 0, 0); if (vm.cur && !vm.alts) dock(); draw();
+  return rot;
 }
 
-const X = x => ox + (x + RAIL) * k, Y = y => oy + (TH - y - RAIL) * k;
-function line(pts, c, w, dash) { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.strokeStyle = c; g.lineWidth = w; g.setLineDash(dash || []); g.stroke(); g.setLineDash([]); }
+/* Coordenadas de la mesa (metros) a píxeles del lienzo. Girada 90°, el
+   extremo lejano queda a la derecha y el lado x = 0 abajo. */
+function XY(x, y) {
+  const u = x + RAIL, v = TH - y - RAIL;
+  return rot ? [ox + (TH - v) * k, oy + u * k] : [ox + u * k, oy + v * k];
+}
+function rect(x0, y0, x1, y1, color) {
+  const [ax, ay] = XY(x0, y0), [bx, by] = XY(x1, y1);
+  g.fillStyle = color; g.fillRect(Math.min(ax, bx), Math.min(ay, by), Math.abs(bx - ax), Math.abs(by - ay));
+}
+function line(pts, c, w, dash) {
+  g.beginPath(); pts.forEach((p, i) => { const [x, y] = XY(p[0], p[1]); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+  g.strokeStyle = c; g.lineWidth = w; g.setLineDash(dash || []); g.stroke(); g.setLineDash([]);
+}
 function ball(p, c, big) {
-  const r = E.R * k * (big ? 1.25 : 1.08), x = X(p[0]), y = Y(p[1]);
+  const r = E.R * k * (big ? 1.25 : 1.08), [x, y] = XY(p[0], p[1]);
   g.beginPath(); g.arc(x + 1.2, y + 1.8, r, 0, 7); g.fillStyle = '#0005'; g.fill();
   g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = c; g.fill();
   g.beginPath(); g.arc(x - r * .33, y - r * .36, r * .24, 0, 7); g.fillStyle = '#fffb'; g.fill();
@@ -30,9 +47,8 @@ function ball(p, c, big) {
 export function draw() {
   const { alts, tr, anim, drag, cur } = vm;
   g.clearRect(0, 0, cw, ch);
-  const m = 0.035; g.fillStyle = '#14527b'; g.fillRect(X(-m), Y(E.H + m), (E.W + 2 * m) * k, (E.H + 2 * m) * k);
-  g.fillStyle = '#1c6a9c'; g.fillRect(X(0), Y(E.H), E.W * k, E.H * k);
-  g.fillStyle = '#e9dcc2'; const d = 0.06, dot = (x, y) => { g.beginPath(); g.arc(X(x), Y(y), Math.max(1.5, .008 * k), 0, 7); g.fill(); };
+  const m = 0.035; rect(-m, -m, E.W + m, E.H + m, '#14527b'); rect(0, 0, E.W, E.H, '#1c6a9c');
+  g.fillStyle = '#e9dcc2'; const d = 0.06, dot = (x, y) => { const [px, py] = XY(x, y); g.beginPath(); g.arc(px, py, Math.max(1.5, .008 * k), 0, 7); g.fill(); };
   for (let i = 0; i <= 8; i++) { dot(-d, i * E.H / 8); dot(E.W + d, i * E.H / 8); }
   for (let i = 0; i <= 4; i++) { dot(i * E.W / 4, -d); dot(i * E.W / 4, E.H + d); }
   const id = ids(), P = pos();
@@ -48,7 +64,7 @@ export function draw() {
       const a = cur.phi, c = P[0], q = (r, o) => [c[0] - Math.cos(a) * r, c[1] - Math.sin(a) * r];
       g.save(); g.beginPath(); g.rect(0, 0, cw, ch); g.clip(); g.lineCap = 'round'; line([q(.05), q(.62)], '#e9c891', 3.5); line([q(.05), q(.064)], '#6db9e8', 3.5); g.lineCap = 'butt'; g.restore();
       for (const e of tr.ev) {
-        if (e.k === 'B' || e.k === 'F') { g.beginPath(); g.arc(X(e.x), Y(e.y), E.R * k, 0, 7); g.strokeStyle = '#fff'; g.lineWidth = 1.4; g.stroke(); }
+        if (e.k === 'B' || e.k === 'F') { const [x, y] = XY(e.x, e.y); g.beginPath(); g.arc(x, y, E.R * k, 0, 7); g.strokeStyle = '#fff'; g.lineWidth = 1.4; g.stroke(); }
       }
     }
   }
@@ -58,12 +74,12 @@ export function draw() {
     const now = anim ? anim.f[0] : 1e9;
     for (const e of tr.ev) if ((e.k === 'L' || e.k === 'C') && e.t <= now) {
       const nx = e.k === 'L' ? Math.sign(e.x - E.W / 2) : 0, ny = e.k === 'C' ? Math.sign(e.y - E.H / 2) : 0;
-      const x = X(e.x + nx * .051), y = Y(e.y + ny * .051);
+      const [x, y] = XY(e.x + nx * .051, e.y + ny * .051);
       g.beginPath(); g.arc(x, y, 8.5, 0, 7); g.fillStyle = e.n <= 3 ? '#f0b93a' : '#d8c9b2'; g.fill();
       g.fillStyle = '#241a05'; g.font = '600 13px "Barlow Condensed",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e.n, x, y + .5);
     }
   }
-  if (drag) { const p = st.balls[drag.b]; g.beginPath(); g.arc(X(p[0]), Y(p[1]), 26, 0, 7); g.strokeStyle = '#fff9'; g.lineWidth = 2; g.stroke(); }
+  if (drag) { const [x, y] = XY(st.balls[drag.b][0], st.balls[drag.b][1]); g.beginPath(); g.arc(x, y, 26, 0, 7); g.strokeStyle = '#fff9'; g.lineWidth = 2; g.stroke(); }
 }
 
 function drawAlts() {
@@ -71,7 +87,7 @@ function drawAlts() {
     const c = AC[a.n], cp = [], ev = a.tr.ev.filter(e => e.k !== 'K' && e.t <= a.tr.t + 1e-9); let j = 0;
     for (const f of a.tr.fr) { if (f[0] > a.tr.t + .01) break; while (j < ev.length && ev[j].t <= f[0]) { cp.push([ev[j].x, ev[j].y]); j++; } cp.push([f[1], f[2]]); }
     line(cp, '#0a2f4a99', 5); line(cp, c, 2.4);
-    const e = ev.find(q => q.k === 'B'); g.beginPath(); g.arc(X(e.x), Y(e.y), E.R * k, 0, 7); g.strokeStyle = c; g.lineWidth = 1.6; g.stroke();
+    const e = ev.find(q => q.k === 'B'), [x, y] = XY(e.x, e.y); g.beginPath(); g.arc(x, y, E.R * k, 0, 7); g.strokeStyle = c; g.lineWidth = 1.6; g.stroke();
   });
 }
 
@@ -79,8 +95,8 @@ function drawAlts() {
 export function dock() {
   const tr = vm.tr; if (!tr) return;
   const w = st.open ? 118 : 38, h = st.open ? 300 : 84, y0 = 48, y1 = ch - 60 - h, P = []; let best = null;
-  for (const f of tr.fr) if (f[0] <= tr.t) P.push([X(f[1]), Y(f[2]), 1]);
-  pos().forEach(p => P.push([X(p[0]), Y(p[1]), 60])); const tot = P.length;
+  for (const f of tr.fr) if (f[0] <= tr.t) { const [x, y] = XY(f[1], f[2]); P.push([x, y, 1]); }
+  pos().forEach(p => { const [x, y] = XY(p[0], p[1]); P.push([x, y, 60]); });
   for (const s of ['r', 'l']) for (let i = 0; i <= 8; i++) {
     const y = y0 + (y1 - y0) * i / 8, a = s === 'r' ? cw - w - 8 : -8, c = P.reduce((n, p) => n + (p[0] > a && p[0] < a + w + 16 && p[1] > y - 10 && p[1] < y + h + 10 ? p[2] : 0), 0) + Math.abs(i - 4) * .4 + (s === 'l' ? 1 : 0);
     if (!best || c < best.c) best = { c, s, y };
@@ -99,7 +115,10 @@ export function place(b, x, y) {
   st.balls[b] = [x, y];
 }
 
-const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - ox) / k - RAIL, TH - (e.clientY - r.top - oy) / k - RAIL]; };
+const pt = e => {
+  const r = cv.getBoundingClientRect(), cx = e.clientX - r.left, cy = e.clientY - r.top;
+  return rot ? [(cy - oy) / k - RAIL, (cx - ox) / k - RAIL] : [(cx - ox) / k - RAIL, TH - (cy - oy) / k - RAIL];
+};
 cv.addEventListener('pointerdown', e => {
   if (e.button !== 0) return;
   cbs.onStop(); const p = pt(e); let b = null, bd = 30 / k;

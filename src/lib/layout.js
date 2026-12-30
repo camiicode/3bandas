@@ -20,11 +20,20 @@ export function layout(width, height) {
 
 /* Ajusta la mesa (tableW × tableH, mismas unidades) dentro del área de juego,
    entre la cabecera y la barra inferior. Devuelve escala y origen. */
-export function fitTable(stageW, stageH, tableW, tableH, pad, top, bottom) {
-  const k = Math.max(0, Math.min((stageW - 2 * pad) / tableW, (stageH - top - bottom - 2 * pad) / tableH));
+export function fitTable(stageW, stageH, tableW, tableH, pad, top, bottom, rotate = false) {
+  const mw = rotate ? tableH : tableW, mh = rotate ? tableW : tableH;
+  const k = Math.max(0, Math.min((stageW - 2 * pad) / mw, (stageH - top - bottom - 2 * pad) / mh));
   return {
     k,
-    ox: (stageW - tableW * k) / 2,
-    oy: top + (stageH - top - bottom - tableH * k) / 2
+    ox: (stageW - mw * k) / 2,
+    oy: top + (stageH - top - bottom - mh * k) / 2,
+    rotate: !!rotate
   };
+}
+
+/* true si girar la mesa 90° la hace claramente más grande. */
+export function chooseRotation(stageW, stageH, tableW, tableH, pad, top, bottom) {
+  const a = fitTable(stageW, stageH, tableW, tableH, pad, top, bottom, false);
+  const b = fitTable(stageW, stageH, tableW, tableH, pad, top, bottom, true);
+  return b.k > a.k * 1.02;
 }

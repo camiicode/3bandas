@@ -105,4 +105,8 @@ html.desk .s span{font-size:15px;max-width:140px}
 html.desk #tips li{padding:12px 0}
 html.desk #tips li strong{font-size:17px}
 html.desk #tips li span{font-size:15.5px;line-height:1.45}
+/* Botón para girar la mesa: solo en escritorio. */
+#rot{display:none}
+html.desk #rot{display:inline-block}
+html.desk header #rot[aria-pressed=true]{border-color:var(--chalk);color:var(--chalk)}
 [hidden]{display:none!important}
