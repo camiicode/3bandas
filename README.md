@@ -14,6 +14,7 @@ Calcula carambolas a tres bandas sobre una mesa de match (1,42 × 2,84 m), estim
 - **Ver jugada`:** anima el recorrido de las bolas.
 - **Variar`:** ajusta la jugada recomendada con dos controles deslizantes.
 - **Ajustes`:** nivel del jugador, "pensar en la siguiente carambola" y tipo de paño.
+- **Escritorio`:** atajos de teclado (← →, Espacio, C, V, Enter, Escape), rueda del ratón para ajustar la fuerza y clic derecho para volver a la jugada recomendada.
 - **Guardar`:** las posiciones y los ajustes se guardan en el navegador (`localStorage`). No hay servidor ni base de datos.
 
 ## Desarrollo
@@ -51,11 +52,13 @@ src/
     solver.js        buscador de carambolas y estimación de acierto
     state.js         constantes, estado guardado y estado de la vista
     layout.js        reglas de composición adaptable (móvil y escritorio)
+    shortcuts.js     atajos de teclado y rueda del ratón
     photo.js         homografía de la foto y detección de bolas por color
     table.js         dibujo de la mesa en canvas y arrastre de bolas
     app.js           controles, paneles, animación y ajustes
 tests/
   layout.test.js     pruebas de las reglas de composición
+  shortcuts.test.js  pruebas de atajos de teclado y rueda
   photo.test.js      pruebas de homografía y detección de bolas (3 fotos de ejemplo)
 ```
 
