@@ -1,7 +1,7 @@
 /* Pruebas de las reglas de composición adaptable (móvil y escritorio). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { layout, fitTable, DESKTOP_MIN_W, DESKTOP_MIN_H, PANEL_MAX_W } from '../src/lib/layout.js';
+import { layout, fitTable, chooseRotation, DESKTOP_MIN_W, DESKTOP_MIN_H, PANEL_MAX_W } from '../src/lib/layout.js';
 
 test('móvil vertical: sin panel lateral y mesa a pantalla completa', () => {
   const l = layout(390, 844);
@@ -56,4 +56,26 @@ test('fitTable: mesa limitada por ancho y centrada en vertical', () => {
 test('fitTable: espacio más pequeño que la mesa no da escala negativa', () => {
   const f = fitTable(100, 80, 1.59, 3.01, 18, 44, 54);
   assert.equal(f.k, 0);
+});
+
+test('fitTable girada: intercambia el ancho y el alto de la mesa', () => {
+  const f = fitTable(1060, 900, 1.59, 3.01, 18, 44, 54, true);
+  assert.equal(f.rotate, true);
+  const kw = (1060 - 36) / 3.01, kh = (900 - 44 - 54 - 36) / 1.59;
+  assert.ok(Math.abs(f.k - Math.min(kw, kh)) < 1e-9);
+  assert.ok(Math.abs(f.ox - (1060 - 3.01 * f.k) / 2) < 1e-9);
+});
+
+test('chooseRotation: en escritorio ancho conviene girar la mesa', () => {
+  assert.equal(chooseRotation(1060, 900, 1.59, 3.01, 18, 44, 54), true);
+});
+
+test('chooseRotation: en un área alta no gira la mesa', () => {
+  assert.equal(chooseRotation(500, 900, 1.59, 3.01, 18, 44, 54), false);
+});
+
+test('chooseRotation: no gira si la ganancia es despreciable', () => {
+  // área donde la mesa cabe igual de grande en vertical que en horizontal
+  const wide = 3.01 * 300 + 36, tall = 3.01 * 300 + 44 + 54 + 36;
+  assert.equal(chooseRotation(wide, tall, 1.59, 3.01, 18, 44, 54), false);
 });
