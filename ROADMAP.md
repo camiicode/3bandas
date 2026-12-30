@@ -28,8 +28,6 @@ Hoja de ruta de 3 Bandas. Los nombres siguen las reglas de
 - Reglas de composición en `src/lib/layout.js` con pruebas unitarias.
 - Cerrado con el Pull Request #1.
 
-## En curso
-
 ### MILESTONE-1.2.0 — Importar foto para ubicar las bolas
 
 - Cargar una foto de la mesa desde el dispositivo (sin servidor).
@@ -39,3 +37,15 @@ Hoja de ruta de 3 Bandas. Los nombres siguen las reglas de
 - Permitir ajustar a mano las esquinas y las bolas antes de confirmar.
 - Guardar la posición resultante en `localStorage`, como las demás posiciones.
 - Pruebas con tres fotos de ejemplo en `src/assets/` y con una imagen sintética.
+- Pull Request #2.
+
+## En curso
+
+### MILESTONE-1.3.0 — Herramientas de escritorio
+
+- Atajos de teclado: ← y → cambian de jugada, Espacio reproduce, C compara,
+  V varía, Enter confirma y Escape cierra.
+- La rueda del ratón sobre la mesa ajusta la fuerza de la jugada.
+- El clic derecho vuelve a la jugada recomendada.
+- Mandos y textos más grandes en escritorio.
+- Reglas de atajos en `src/lib/shortcuts.js` con pruebas unitarias.

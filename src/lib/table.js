@@ -101,6 +101,7 @@ export function place(b, x, y) {
 
 const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - ox) / k - RAIL, TH - (e.clientY - r.top - oy) / k - RAIL]; };
 cv.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
   cbs.onStop(); const p = pt(e); let b = null, bd = 30 / k;
   for (const n of ['w', 'y', 'r']) { const d = Math.hypot(p[0] - st.balls[n][0], p[1] - st.balls[n][1]); if (d < bd) { bd = d; b = n; } }
   if (!b) return; try { cv.setPointerCapture(e.pointerId); } catch (_) {}

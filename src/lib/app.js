@@ -5,6 +5,7 @@ import { COL, NOM, INI, st, vm, save, ids, pos, num, esSalida } from './state.js
 import { AC, initTable, size, draw, dock } from './table.js';
 import { layout } from './layout.js';
 import { photoToTable, applyH, detectBalls, fitBalls } from './photo.js';
+import { shortcut, wheelForce } from './shortcuts.js';
 
 const $ = id => document.getElementById(id);
 const now = $('now');
@@ -324,6 +325,42 @@ $('pPhoto').onclick = () => {
   phDraw(); $('phFile').click();
 };
 $('dPhoto').addEventListener('close', () => { ph.drag = null; ph.img = null; ph.balls = null; phDraw(); });
+
+/* ---------- atajos de escritorio ---------- */
+document.addEventListener('keydown', e => {
+  if (document.querySelector('dialog[open]')) return;
+  const tag = e.target && e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  const a = shortcut(e.key, e);
+  if (!a) return;
+  if (a === 'prev' || a === 'next') {
+    const i = vm.sel + (a === 'next' ? 1 : -1);
+    if (i >= 0 && i < vm.shots.length) { pick(i); e.preventDefault(); }
+  } else if (a === 'play') {
+    if (vm.shots[vm.sel] && !$('go').disabled) { $('go').onclick(); e.preventDefault(); }
+  } else if (a === 'compare') {
+    if (!$('cmp').disabled) { $('cmp').onclick(); e.preventDefault(); }
+  } else if (a === 'vary') {
+    if (vm.shots[vm.sel]) { e.preventDefault(); if (vm.vary) $('fin').onclick(); else $('var').onclick(); }
+  } else if (a === 'apply') {
+    if (vm.vary) { $('fin').onclick(); e.preventDefault(); }
+  } else if (a === 'close') {
+    if (vm.vary) $('fin').onclick();
+    else if (!$('low').hidden) sheet(false);
+  }
+});
+$('stage').addEventListener('wheel', e => {
+  if (!vm.shots[vm.sel] || document.querySelector('dialog[open]')) return;
+  e.preventDefault();
+  if (!vm.vary) { setVar(true); draw(); }
+  const el = $('rV'), val = wheelForce(+el.value, e.deltaY);
+  if (val !== +el.value) { el.value = val; $('rV').oninput({ target: el }); }
+}, { passive: false });
+$('tb').addEventListener('contextmenu', e => {
+  if (!vm.shots[vm.sel] || document.querySelector('dialog[open]')) return;
+  e.preventDefault();
+  if (vm.vary) $('fin').onclick();
+});
 
 /* ---------- inicio ---------- */
 initTable({

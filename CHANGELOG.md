@@ -6,6 +6,15 @@ Las versiones siguen `MILESTONE-X.Y.Z` y `HOTFIX-X.Y.Z`.
 
 ## [Unreleased]
 
+### Added — MILESTONE-1.3.0
+
+- Atajos de teclado para escritorio: ← y → cambian de jugada, Espacio reproduce,
+  C compara, V varía, Enter confirma y Escape cierra.
+- Rueda del ratón sobre la mesa para ajustar la fuerza y clic derecho para volver
+  a la jugada recomendada.
+- Mandos y textos más grandes en el panel lateral de escritorio.
+- Módulo `src/lib/shortcuts.js` con pruebas unitarias.
+
 ### Added — MILESTONE-1.2.0
 
 - Importar una foto de la mesa para ubicar las bolas: se marcan las cuatro esquinas
