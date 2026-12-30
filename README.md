@@ -17,6 +17,7 @@ Calcula carambolas a tres bandas sobre una mesa de match (1,42 × 2,84 m), estim
 - **Escritorio`:** atajos de teclado (← →, Espacio, C, V, Enter, Escape), rueda del ratón para ajustar la fuerza y clic derecho para volver a la jugada recomendada.
 - **Deshacer`:** vuelve a una posición anterior o rehace el cambio con los botones de «Posición» o con Ctrl+Z / Ctrl+Y.
 - **Compartir`:** genera un enlace con la posición actual (`#p=...`) para enviarlo por WhatsApp, correo o donde quieras.
+- **Historial`:** en «Posición» ves las últimas jugadas analizadas en la sesión y puedes volver a cualquiera.
 - **Guardar`:** las posiciones y los ajustes se guardan en el navegador (`localStorage`). No hay servidor ni base de datos.
 - **Sin conexión`:** la app es instalable (PWA). Después de la primera visita puedes abrirla sin internet desde el móvil o el escritorio.
 
@@ -61,6 +62,7 @@ src/
     shortcuts.js     atajos de teclado y rueda del ratón
     history.js       historial de posiciones (deshacer y rehacer)
     share.js         enlace para compartir una posición
+    shotlog.js       historial de jugadas de la sesión
     photo.js         homografía de la foto y detección de bolas por color
     table.js         dibujo de la mesa en canvas y arrastre de bolas
     app.js           controles, paneles, animación y ajustes
@@ -69,6 +71,7 @@ tests/
   shortcuts.test.js  pruebas de atajos de teclado y rueda
   history.test.js    pruebas del historial de posiciones
   share.test.js      pruebas de compartir posición con enlace
+  shotlog.test.js    pruebas del historial de jugadas
   pwa.test.js        pruebas del manifiesto y el service worker
   photo.test.js      pruebas de homografía y detección de bolas (3 fotos de ejemplo)
 ```

@@ -8,6 +8,7 @@ import { photoToTable, applyH, detectBalls, fitBalls, warpImage } from './photo.
 import { shortcut, wheelForce } from './shortcuts.js';
 import { createHistory } from './history.js';
 import { encodePosition, shareUrl, readHash } from './share.js';
+import { positionKey, pushShot, formatWhen } from './shotlog.js';
 
 const $ = id => document.getElementById(id);
 const now = $('now');
@@ -26,6 +27,30 @@ function recordPos() { hist.record(st.balls); histUI(); }
 function applyPos(b) { st.balls = b; save(); find(); histUI(); }
 function undoPos() { const b = hist.undo(); if (b) applyPos(b); }
 function redoPos() { const b = hist.redo(); if (b) applyPos(b); }
+
+/* ---------- historial de jugadas de la sesión ---------- */
+let shotsLog = [];
+function logShot() {
+  const o = vm.shots[0]; if (!o) return;
+  const key = positionKey(st.cue, st.balls);
+  shotsLog = pushShot(shotsLog, { key, at: Date.now(), label: name(o.r), p: o.p, cue: st.cue, balls: JSON.parse(JSON.stringify(st.balls)) });
+}
+function histListUI() {
+  const box = $('histList'), now = Date.now();
+  if (!shotsLog.length) {
+    const p = document.createElement('p'); p.textContent = 'Aún no hay jugadas. Mueve las bolas o elige una posición para que aparezcan.'; p.style.margin = 0;
+    return box.replaceChildren(p);
+  }
+  box.replaceChildren(...shotsLog.map(e => {
+    const r = document.createElement('div'), b = document.createElement('button'); r.className = 'row';
+    b.textContent = `${e.label} · ${Math.round(e.p * 100)} % — ${formatWhen(now, e.at)}`;
+    b.onclick = () => {
+      st.cue = e.cue; cueUI(); st.balls = JSON.parse(JSON.stringify(e.balls));
+      recordPos(); save(); $('dHist').close(); find();
+    };
+    r.append(b); return r;
+  }));
+}
 
 /* ---------- comparar: varias jugadas a la vez ---------- */
 function good() { // las que superan 25 % y la mitad de la mejor; como mucho 3
@@ -53,7 +78,7 @@ function find() {
     do r = it.next(); while (!r.done && performance.now() - t < 24);
     if (!r.done) { pb.style.width = (r.value * 100).toFixed(0) + '%'; return void setTimeout(step, 0); }
     vm.busy = false; pb.style.width = '0'; vm.shots = r.value; listing();
-    $('cmp').disabled = good().length < 2; if (vm.shots.length) pick(0); else { msg(NO_SHOT); $('ttl').textContent = 'Sin jugadas'; $('sub').textContent = NO_SHOT; }
+    $('cmp').disabled = good().length < 2; if (vm.shots.length) { pick(0); logShot(); } else { msg(NO_SHOT); $('ttl').textContent = 'Sin jugadas'; $('sub').textContent = NO_SHOT; }
   })();
 }
 function msg(t) { now.children[0].textContent = ''; now.children[1].textContent = t; }
@@ -218,6 +243,7 @@ $('pMir').onclick = () => { const b = {}; for (const n in st.balls) b[n] = [E.W 
 $('pRnd').onclick = () => { let b; const q = () => [.05 + Math.random() * (E.W - .1), .05 + Math.random() * (E.H - .1)], d = (x, y) => Math.hypot(x[0] - y[0], x[1] - y[1]); do b = { w: q(), y: q(), r: q() }; while (d(b.w, b.y) < .1 || d(b.w, b.r) < .1 || d(b.y, b.r) < .1); setB(b); };
 $('pSave').onclick = () => { st.sn = (st.sn || 0) + 1; st.saved.unshift({ n: 'Posición ' + st.sn, b: JSON.parse(JSON.stringify(st.balls)), c: st.cue }); save(); savedUI(); };
 $('pUndo').onclick = undoPos; $('pRedo').onclick = redoPos;
+$('pHist').onclick = () => { histListUI(); $('dPos').close(); $('dHist').showModal(); };
 $('pShare').onclick = async () => {
   const btn = $('pShare'), url = shareUrl(location.href, encodePosition(st.balls, st.cue));
   try {
