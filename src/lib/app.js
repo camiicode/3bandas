@@ -3,7 +3,7 @@ import * as E from './engine.js';
 import { search } from './solver.js';
 import { COL, NOM, INI, st, vm, save, ids, pos, num, esSalida } from './state.js';
 import { AC, initTable, size, draw, dock } from './table.js';
-import { layout } from './layout.js';
+import { layout, sheetVisibility } from './layout.js';
 import { photoToTable, applyH, detectBalls, fitBalls, warpImage } from './photo.js';
 import { shortcut, wheelForce } from './shortcuts.js';
 import { createHistory } from './history.js';
@@ -87,7 +87,11 @@ function bar() {
   $('prev').disabled = !o || vm.sel === 0; $('next').disabled = !o || vm.sel === vm.shots.length - 1; $('go').disabled = !o;
   if (o) { now.children[0].textContent = Math.round(o.p * 100) + '\u00a0%'; now.children[1].textContent = name(o.r) + ', ' + (vm.sel + 1) + '\u00a0de\u00a0' + vm.shots.length; }
 }
-function sheet(v) { if (isDesk()) v = true; $('low').hidden = $('shade').hidden = !v; if (v) { $('low').scrollTop = 0; const c = $('list').children[vm.sel]; if (c) c.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } }
+function sheet(v) {
+  const s = sheetVisibility(!!v, isDesk());
+  $('low').hidden = s.lowHidden; $('shade').hidden = s.shadeHidden;
+  if (v) { $('low').scrollTop = 0; const c = $('list').children[vm.sel]; if (c) c.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }
+}
 const L = c => c === 'L' ? 'larga' : 'corta';
 function name(r) {
   if (r.before >= 3) return 'Tres bandas antes'; if (r.before === 2) return 'Dos bandas antes'; if (r.before === 1) return 'Banda antes';
@@ -447,7 +451,8 @@ function fit() {
   const L = layout(window.innerWidth, window.innerHeight);
   document.documentElement.classList.toggle('desk', L.desktop);
   document.documentElement.style.setProperty('--panel-w', L.panelW + 'px');
-  if (L.desktop) { $('low').hidden = false; $('shade').hidden = true; } else $('low').hidden = true;
+  const s = sheetVisibility(false, L.desktop);
+  $('low').hidden = s.lowHidden; $('shade').hidden = s.shadeHidden;
 }
 function resize() { fit(); rotated = size(st.rot); $('rot').setAttribute('aria-pressed', rotated); if ($('dPhoto').open) phDraw(); }
 $('rot').onclick = () => { st.rot = rotated ? 'v' : 'h'; save(); rotated = size(st.rot); $('rot').setAttribute('aria-pressed', rotated); };

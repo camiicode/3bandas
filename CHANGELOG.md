@@ -6,6 +6,21 @@ Las versiones siguen `MILESTONE-X.Y.Z` y `HOTFIX-X.Y.Z`.
 
 ## [Unreleased]
 
+### Fixed — HOTFIX-1.10.1
+
+- En escritorio, el panel lateral ya no deja pegado el fondo oscuro de la hoja
+  móvil: el fondo se oculta siempre y la mesa vuelve a responder.
+- `sheetVisibility()` en `src/lib/layout.js` con pruebas unitarias.
+
+### Added — MILESTONE-1.11.0
+
+- Repositorio preparado para que cualquier agente de IA y cualquier miembro de
+  la familia aporte mejoras: `AGENTS.md` completo, `CONTRIBUTING.md` para
+  familiares y agentes, `docs/ARQUITECTURA.md` y `docs/RECETAS-MEJORAS.md`.
+- CI de GitHub Actions que ejecuta `npm test` y `npm run build` en cada Pull
+  Request hacia `dev` o `master` y en cada push a `dev`.
+- Plantillas de PR e Issue actualizadas.
+
 ### Added — MILESTONE-1.10.0
 
 - Mejora de UI/UX: tokens de diseño, transiciones, realce al pasar el ratón,
