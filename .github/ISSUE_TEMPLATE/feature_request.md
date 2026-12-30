@@ -7,7 +7,7 @@ labels: enhancement
 
 ## Problema
 
-¿Qué necesita el usuario y por qué?
+¿Qué necesita el usuario y por qué? Cuéntalo en tus palabras; no hace falta saber programar. Si eres de la familia, dilo.
 
 ## Propuesta
 
