@@ -117,6 +117,15 @@ Hoja de ruta de 3 Bandas. Los nombres siguen las reglas de
 
 ## En curso
 
+### HOTFIX-1.10.1 — Overlay de escritorio
+
+- En escritorio el fondo oscuro de la hoja móvil ya no se muestra al pulsar
+  «Ver jugada» ni al cambiar de jugada; el panel lateral sigue visible y la mesa
+  responde siempre.
+- `sheetVisibility()` en `src/lib/layout.js` con pruebas unitarias y regla CSS
+  defensiva para `html.desk #shade`.
+- Caché del service worker actualizada a `tresbandas-v2`.
+
 ### MILESTONE-1.11.0 — Repositorio listo para agentes y familia
 
 - `AGENTS.md` completo: propósito, inicio rápido, mapa de módulos, flujo de
