@@ -84,8 +84,6 @@ Hoja de ruta de 3 Bandas. Los nombres siguen las reglas de
 - Pruebas de configuración de la PWA en `tests/pwa.test.js`.
 - Pull Request #7.
 
-## En curso
-
 ### MILESTONE-1.8.0 — Historial de jugadas
 
 - Registra automáticamente hasta 20 posiciones analizadas en la sesión, sin
@@ -93,3 +91,15 @@ Hoja de ruta de 3 Bandas. Los nombres siguen las reglas de
 - Diálogo «Historial de jugadas» desde «Posición»; tocar una entrada restaura
   la posición y la bola jugadora.
 - Lógica en `src/lib/shotlog.js` con pruebas unitarias.
+- Pull Request #8.
+
+## En curso
+
+### MILESTONE-1.9.0 — Mesa en horizontal (escritorio)
+
+- En escritorio la mesa se gira 90° automáticamente si así cabe más grande.
+- Botón «Girar» en la cabecera para alternar vertical u horizontal; se recuerda
+  la elección en `localStorage`.
+- El dibujo, las bandas, los números y el arrastre de bolas funcionan girados.
+- `fitTable` con opción de giro y `chooseRotation` en `src/lib/layout.js` con
+  pruebas unitarias.

@@ -21,7 +21,7 @@ const description = 'Aplicativo para fanáticos del billar a tres bandas que qui
 <div id="app">
 <div id="stage">
 <canvas id="tb" aria-label="Mesa de billar; arrastra las bolas"></canvas>
-<header><button class="cue" id="cue" aria-label="Cambiar bola jugadora"><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" id="cueC"/></svg><span id="cueT"></span></button><button id="bPos">Posición</button><button id="cmp" aria-pressed="false" disabled>Comparar</button><button id="bSet" aria-label="Ajustes"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:block"><path d="M2 6h16M2 14h16"/><circle cx="7" cy="6" r="2.6" fill="#2a180e"/><circle cx="13" cy="14" r="2.6" fill="#2a180e"/></svg></button></header>
+<header><button class="cue" id="cue" aria-label="Cambiar bola jugadora"><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" id="cueC"/></svg><span id="cueT"></span></button><button id="bPos">Posición</button><button id="cmp" aria-pressed="false" disabled>Comparar</button><button id="rot" aria-label="Girar la mesa" aria-pressed="false">Girar</button><button id="bSet" aria-label="Ajustes"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:block"><path d="M2 6h16M2 14h16"/><circle cx="7" cy="6" r="2.6" fill="#2a180e"/><circle cx="13" cy="14" r="2.6" fill="#2a180e"/></svg></button></header>
 <div id="side" class="r" hidden><button id="tab" aria-label="Mostrar u ocultar ayudas"><svg id="gM" viewBox="-50 -50 100 100"></svg><svg id="ar" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l6 6-6 6"/></svg></button>
 <div id="col">
 <div class="g"><h2>Ataque</h2><svg id="gA" viewBox="-50 -50 100 100"></svg><b id="tA"></b></div>
@@ -51,7 +51,7 @@ const description = 'Aplicativo para fanáticos del billar a tres bandas que qui
 <p>Con Sí, entre jugadas parejas va primero la que deja mejor las bolas. Con No, solo cuenta el acierto.</p>
 <h3>Paño</h3><div class="seg" id="sCl"><button data-v="lento">Lento</button><button data-v="medio">Medio</button><button data-v="rapido">Rápido</button></div>
 <p>Rápido: paño nuevo o mesa con calefacción. Lento: paño usado o húmedo. Las bandas también rebotan distinto.</p>
-<h3>Atajos de escritorio</h3><p>← y → cambian de jugada. Espacio reproduce la jugada. C compara. V varía. Ctrl+Z deshace un cambio de posición y Ctrl+Y lo rehace. La rueda del ratón sobre la mesa ajusta la fuerza. El clic derecho vuelve a la jugada recomendada.</p><button class="x" data-close>Listo</button></dialog>
+<h3>Atajos de escritorio</h3><p>← y → cambian de jugada. Espacio reproduce la jugada. C compara. V varía. Ctrl+Z deshace un cambio de posición y Ctrl+Y lo rehace. La rueda del ratón sobre la mesa ajusta la fuerza. El clic derecho vuelve a la jugada recomendada. El botón «Girar» pone la mesa en horizontal.</p><button class="x" data-close>Listo</button></dialog>
 <dialog id="dHist"><h2>Historial de jugadas</h2><p>Últimas posiciones analizadas en esta sesión. Toca una para volver a ella.</p><div id="histList" style="margin-top:12px"></div><button class="x" data-close>Cerrar</button></dialog>
 <dialog id="dPhoto" class="photo"><h2>Ubicar las bolas desde una foto</h2>
 <input type="file" id="phFile" accept="image/*" hidden>

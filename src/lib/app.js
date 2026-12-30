@@ -261,7 +261,7 @@ function savedUI() {
     a.textContent = s.n; a.onclick = () => { st.cue = s.c; cueUI(); setB(s.b); }; x.textContent = 'Borrar'; x.onclick = () => { st.saved.splice(i, 1); save(); savedUI(); }; r.append(a, x); return r;
   }));
 }
-let dirty = false;
+let dirty = false, rotated = false;
 function seg(id, key) { const u = () => [...$(id).children].forEach(b => b.setAttribute('aria-pressed', b.dataset.v === st[key])); [...$(id).children].forEach(b => { b.onclick = () => { if (st[key] !== b.dataset.v) { st[key] = b.dataset.v; dirty = true; save(); u(); } }; }); u(); }
 seg('sPl', 'plan'); seg('sLv', 'lv'); seg('sCl', 'cl');
 $('bSet').onclick = () => $('dSet').showModal(); $('dSet').addEventListener('close', () => { if (dirty) { dirty = false; find(); } });
@@ -449,7 +449,8 @@ function fit() {
   document.documentElement.style.setProperty('--panel-w', L.panelW + 'px');
   if (L.desktop) { $('low').hidden = false; $('shade').hidden = true; } else $('low').hidden = true;
 }
-function resize() { fit(); size(); if ($('dPhoto').open) phDraw(); }
-window.addEventListener('resize', resize); cueUI(); stop(); fit(); size(); histUI(); if (document.fonts) document.fonts.ready.then(draw); find();
+function resize() { fit(); rotated = size(st.rot); $('rot').setAttribute('aria-pressed', rotated); if ($('dPhoto').open) phDraw(); }
+$('rot').onclick = () => { st.rot = rotated ? 'v' : 'h'; save(); rotated = size(st.rot); $('rot').setAttribute('aria-pressed', rotated); };
+window.addEventListener('resize', resize); cueUI(); stop(); fit(); rotated = size(st.rot); $('rot').setAttribute('aria-pressed', rotated); histUI(); if (document.fonts) document.fonts.ready.then(draw); find();
 if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
 window.__t = { get shots() { return vm.shots; }, get busy() { return vm.busy; }, st };

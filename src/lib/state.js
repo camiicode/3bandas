@@ -9,7 +9,7 @@ export const INI = { w: [0.71 - 0.1825, 0.71], y: [0.71, 0.71], r: [0.71, 2.13] 
 const KEY = 'tresbandas';
 const clone = x => JSON.parse(JSON.stringify(x));
 
-export const st = { balls: clone(INI), cue: 'w', lv: 'medio', cl: 'medio', plan: 'si', saved: [] };
+export const st = { balls: clone(INI), cue: 'w', lv: 'medio', cl: 'medio', plan: 'si', saved: [], rot: 'auto' };
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.balls && o.balls.w) Object.assign(st, o); } catch (e) {}
 export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 

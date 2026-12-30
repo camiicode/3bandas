@@ -6,6 +6,13 @@ Las versiones siguen `MILESTONE-X.Y.Z` y `HOTFIX-X.Y.Z`.
 
 ## [Unreleased]
 
+### Added — MILESTONE-1.9.0
+
+- Mesa en horizontal en escritorio: giro automático si cabe más grande, botón
+  «Girar» para alternar y preferencia guardada en `localStorage`.
+- Arrastre de bolas y ayudas adaptados a la mesa girada.
+- Pruebas de composición girada en `tests/layout.test.js`.
+
 ### Added — MILESTONE-1.8.0
 
 - Historial de jugadas de la sesión: hasta 20 posiciones analizadas con su

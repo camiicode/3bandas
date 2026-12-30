@@ -14,7 +14,7 @@ Calcula carambolas a tres bandas sobre una mesa de match (1,42 × 2,84 m), estim
 - **Ver jugada`:** anima el recorrido de las bolas.
 - **Variar`:** ajusta la jugada recomendada con dos controles deslizantes.
 - **Ajustes`:** nivel del jugador, "pensar en la siguiente carambola" y tipo de paño.
-- **Escritorio`:** atajos de teclado (← →, Espacio, C, V, Enter, Escape), rueda del ratón para ajustar la fuerza y clic derecho para volver a la jugada recomendada.
+- **Escritorio`:** atajos de teclado (← →, Espacio, C, V, Enter, Escape), rueda del ratón para ajustar la fuerza, clic derecho para volver a la jugada recomendada y botón «Girar» para poner la mesa en horizontal.
 - **Deshacer`:** vuelve a una posición anterior o rehace el cambio con los botones de «Posición» o con Ctrl+Z / Ctrl+Y.
 - **Compartir`:** genera un enlace con la posición actual (`#p=...`) para enviarlo por WhatsApp, correo o donde quieras.
 - **Historial`:** en «Posición» ves las últimas jugadas analizadas en la sesión y puedes volver a cualquiera.
