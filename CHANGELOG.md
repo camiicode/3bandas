@@ -6,6 +6,12 @@ Las versiones siguen `MILESTONE-X.Y.Z` y `HOTFIX-X.Y.Z`.
 
 ## [Unreleased]
 
+### Added — MILESTONE-1.5.0
+
+- Compartir la posición de las bolas con un enlace: botón en «Posición», hash
+  `#p=...` con la posición y la bola jugadora, hoja de compartir o portapapeles.
+- Módulo `src/lib/share.js` con pruebas unitarias.
+
 ### Added — MILESTONE-1.4.0
 
 - Deshacer y rehacer cambios de posición de las bolas: botones en «Posición»

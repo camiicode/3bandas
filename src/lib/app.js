@@ -7,11 +7,18 @@ import { layout } from './layout.js';
 import { photoToTable, applyH, detectBalls, fitBalls } from './photo.js';
 import { shortcut, wheelForce } from './shortcuts.js';
 import { createHistory } from './history.js';
+import { encodePosition, shareUrl, readHash } from './share.js';
 
 const $ = id => document.getElementById(id);
 const now = $('now');
 const NO_SHOT = 'No encontré una carambola con margen suficiente. Mueve un poco las bolas o prueba con el nivel Avanzado en Ajustes.';
 const isDesk = () => document.documentElement.classList.contains('desk');
+/* ---------- enlace con posición compartida ---------- */
+const shared = readHash(location.hash);
+if (shared) {
+  st.balls = shared.balls; st.cue = shared.cue; save();
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+}
 /* ---------- historial de posiciones ---------- */
 const hist = createHistory(30); hist.reset(st.balls);
 function histUI() { $('pUndo').disabled = !hist.canUndo(); $('pRedo').disabled = !hist.canRedo(); }
@@ -205,12 +212,22 @@ function cueUI() { $('cueC').setAttribute('fill', COL[st.cue]); $('cueT').textCo
 $('cue').onclick = () => { st.cue = st.cue === 'w' ? 'y' : 'w'; save(); cueUI(); find(); };
 document.querySelectorAll('dialog').forEach(d => { d.addEventListener('click', e => { if (e.target === d || e.target.hasAttribute('data-close')) d.close(); }); });
 const setB = b => { st.balls = JSON.parse(JSON.stringify(b)); recordPos(); save(); $('dPos').close(); find(); };
-$('bPos').onclick = () => { savedUI(); $('dPos').showModal(); };
+$('bPos').onclick = () => { savedUI(); $('pShare').textContent = 'Compartir posición'; $('dPos').showModal(); };
 $('pIni').onclick = () => { st.cue = 'w'; cueUI(); setB(INI); };
 $('pMir').onclick = () => { const b = {}; for (const n in st.balls) b[n] = [E.W - st.balls[n][0], st.balls[n][1]]; setB(b); };
 $('pRnd').onclick = () => { let b; const q = () => [.05 + Math.random() * (E.W - .1), .05 + Math.random() * (E.H - .1)], d = (x, y) => Math.hypot(x[0] - y[0], x[1] - y[1]); do b = { w: q(), y: q(), r: q() }; while (d(b.w, b.y) < .1 || d(b.w, b.r) < .1 || d(b.y, b.r) < .1); setB(b); };
 $('pSave').onclick = () => { st.sn = (st.sn || 0) + 1; st.saved.unshift({ n: 'Posición ' + st.sn, b: JSON.parse(JSON.stringify(st.balls)), c: st.cue }); save(); savedUI(); };
 $('pUndo').onclick = undoPos; $('pRedo').onclick = redoPos;
+$('pShare').onclick = async () => {
+  const btn = $('pShare'), url = shareUrl(location.href, encodePosition(st.balls, st.cue));
+  try {
+    if (navigator.share) { await navigator.share({ title: '3 Bandas', text: 'Mira esta posición de tres bandas', url }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  try {
+    await navigator.clipboard.writeText(url);
+    btn.textContent = 'Enlace copiado'; setTimeout(() => { btn.textContent = 'Compartir posición'; }, 1800);
+  } catch (e) { window.prompt('Copia este enlace para compartir la posición:', url); }
+};
 function savedUI() {
   if (!st.saved.length) { const p = document.createElement('p'); p.textContent = 'Aún no has guardado ninguna.'; p.style.margin = 0; return $('saved').replaceChildren(p); }
   $('saved').replaceChildren(...st.saved.map((s, i) => {

@@ -49,8 +49,6 @@ Hoja de ruta de 3 Bandas. Los nombres siguen las reglas de
 - Reglas de atajos en `src/lib/shortcuts.js` con pruebas unitarias.
 - Pull Request #3.
 
-## En curso
-
 ### MILESTONE-1.4.0 — Deshacer y rehacer posiciones
 
 - Historial de posiciones de bolas (hasta 30 cambios).
@@ -58,3 +56,14 @@ Hoja de ruta de 3 Bandas. Los nombres siguen las reglas de
 - Atajos Ctrl+Z, Ctrl+Shift+Z y Ctrl+Y.
 - Cubre arrastrar bolas, presets, posiciones guardadas y la foto importada.
 - Historial en `src/lib/history.js` con pruebas unitarias.
+- Pull Request #4.
+
+## En curso
+
+### MILESTONE-1.5.0 — Compartir posición con un enlace
+
+- Botón «Compartir posición» en el diálogo «Posición».
+- La posición y la bola jugadora viajan en el hash de la URL (`#p=...`).
+- Usa la hoja de compartir del dispositivo o copia el enlace al portapapeles.
+- Al abrir un enlace compartido, carga la posición y limpia el hash.
+- Codificación y validación en `src/lib/share.js` con pruebas unitarias.
