@@ -28,7 +28,7 @@ const description = 'Aplicativo para fanáticos del billar a tres bandas que qui
 <div class="g"><h2 id="hB">Cantidad</h2><svg id="gB" viewBox="-60 -30 120 60"></svg><b id="tB"></b></div>
 <div class="g"><h2>Fuerza</h2><div id="pips"><i></i><i></i><i></i><i></i><i></i></div><b id="tF"></b></div>
 </div></div>
-<div id="adj" hidden><div id="res"></div>
+<div id="adj" hidden><div id="res" aria-live="polite"></div>
 <div class="two"><div><label id="lS" for="rS"></label><input type="range" id="rS" min="-100" max="100"></div><div><label id="lV" for="rV"></label><input type="range" id="rV" min="12" max="60"></div></div>
 <div class="seg" style="margin-top:4px"><button id="undo">Recomendada</button><button id="fin">Terminar</button></div></div>
 <div id="alt" hidden></div>
@@ -56,7 +56,7 @@ const description = 'Aplicativo para fanáticos del billar a tres bandas que qui
 <dialog id="dPhoto" class="photo"><h2>Ubicar las bolas desde una foto</h2>
 <input type="file" id="phFile" accept="image/*" hidden>
 <canvas id="phCv" aria-label="Foto de la mesa para marcar esquinas y bolas"></canvas>
-<p id="phMsg">Elige una foto de la mesa.</p>
+<p id="phMsg" aria-live="polite">Elige una foto de la mesa.</p>
 <div class="seg"><button id="phPick">Elegir foto</button><button id="phDetect" disabled>Detectar bolas</button></div>
 <div class="seg" style="margin-top:8px"><button id="phApply" disabled>Usar posición</button><button id="phExport" disabled>Exportar imagen</button></div>
 <button class="x" data-close style="margin-top:8px">Cancelar</button></dialog>
