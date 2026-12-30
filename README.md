@@ -16,6 +16,7 @@ Calcula carambolas a tres bandas sobre una mesa de match (1,42 × 2,84 m), estim
 - **Ajustes`:** nivel del jugador, "pensar en la siguiente carambola" y tipo de paño.
 - **Escritorio`:** atajos de teclado (← →, Espacio, C, V, Enter, Escape), rueda del ratón para ajustar la fuerza y clic derecho para volver a la jugada recomendada.
 - **Deshacer`:** vuelve a una posición anterior o rehace el cambio con los botones de «Posición» o con Ctrl+Z / Ctrl+Y.
+- **Compartir`:** genera un enlace con la posición actual (`#p=...`) para enviarlo por WhatsApp, correo o donde quieras.
 - **Guardar`:** las posiciones y los ajustes se guardan en el navegador (`localStorage`). No hay servidor ni base de datos.
 
 ## Desarrollo
@@ -55,6 +56,7 @@ src/
     layout.js        reglas de composición adaptable (móvil y escritorio)
     shortcuts.js     atajos de teclado y rueda del ratón
     history.js       historial de posiciones (deshacer y rehacer)
+    share.js         enlace para compartir una posición
     photo.js         homografía de la foto y detección de bolas por color
     table.js         dibujo de la mesa en canvas y arrastre de bolas
     app.js           controles, paneles, animación y ajustes
@@ -62,6 +64,7 @@ tests/
   layout.test.js     pruebas de las reglas de composición
   shortcuts.test.js  pruebas de atajos de teclado y rueda
   history.test.js    pruebas del historial de posiciones
+  share.test.js      pruebas de compartir posición con enlace
   photo.test.js      pruebas de homografía y detección de bolas (3 fotos de ejemplo)
 ```
 
