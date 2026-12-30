@@ -6,6 +6,15 @@ Las versiones siguen `MILESTONE-X.Y.Z` y `HOTFIX-X.Y.Z`.
 
 ## [Unreleased]
 
+### Added — MILESTONE-1.11.0
+
+- Repositorio preparado para que cualquier agente de IA y cualquier miembro de
+  la familia aporte mejoras: `AGENTS.md` completo, `CONTRIBUTING.md` para
+  familiares y agentes, `docs/ARQUITECTURA.md` y `docs/RECETAS-MEJORAS.md`.
+- CI de GitHub Actions que ejecuta `npm test` y `npm run build` en cada Pull
+  Request hacia `dev` o `master` y en cada push a `dev`.
+- Plantillas de PR e Issue actualizadas.
+
 ### Added — MILESTONE-1.10.0
 
 - Mejora de UI/UX: tokens de diseño, transiciones, realce al pasar el ratón,

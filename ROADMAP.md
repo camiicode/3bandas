@@ -103,8 +103,6 @@ Hoja de ruta de 3 Bandas. Los nombres siguen las reglas de
   pruebas unitarias.
 - Pull Request #9.
 
-## En curso
-
 ### MILESTONE-1.10.0 — Mejora de UI/UX
 
 - Tokens de diseño (radio y sombra), transiciones suaves y realce al pasar el
@@ -115,3 +113,16 @@ Hoja de ruta de 3 Bandas. Los nombres siguen las reglas de
 - Mensajes dinámicos con `aria-live="polite"` para lectores de pantalla.
 - Respeta `prefers-reduced-motion` y ajusta la cabecera en pantallas estrechas.
 - Pruebas de estilos y accesibilidad en `tests/ui.test.js`.
+- Pull Request #10. Integración en `dev` con el Pull Request #11.
+
+## En curso
+
+### MILESTONE-1.11.0 — Repositorio listo para agentes y familia
+
+- `AGENTS.md` completo: propósito, inicio rápido, mapa de módulos, flujo de
+  trabajo, PRs apilados, reglas y verificación.
+- `docs/ARQUITECTURA.md` y `docs/RECETAS-MEJORAS.md` en español.
+- `CONTRIBUTING.md` con pasos para familiares sin programar y para agentes.
+- CI de GitHub Actions que ejecuta `npm test` y `npm run build` en cada PR.
+- Plantillas de PR e Issue más claras para aportes familiares.
+- Pruebas de documentación y CI en `tests/repo.test.js`.
