@@ -6,6 +6,12 @@ Las versiones siguen `MILESTONE-X.Y.Z` y `HOTFIX-X.Y.Z`.
 
 ## [Unreleased]
 
+### Added — MILESTONE-1.6.0
+
+- Exportar la foto procesada: vista superior de la mesa corregida con las bolas
+  marcadas, descargable en PNG desde el diálogo de foto.
+- `tableToPhoto` y `warpImage` en `src/lib/photo.js` con pruebas unitarias.
+
 ### Added — MILESTONE-1.5.0
 
 - Compartir la posición de las bolas con un enlace: botón en «Posición», hash
