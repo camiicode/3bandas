@@ -56,6 +56,33 @@ export function photoToTable(quad) {
   return homography(src, dst);
 }
 
+/* Homografía inversa: de coordenadas de la mesa a píxeles de la foto. */
+export function tableToPhoto(quad) {
+  const src = [[0, 0], [W, 0], [W, H], [0, H]];
+  const dst = [quad[3], quad[2], quad[1], quad[0]];
+  return homography(src, dst);
+}
+
+/* Endereza la foto al rectángulo de la mesa (outW × outH, arriba = lejano).
+   srcData: RGBA de la foto; devuelve RGBA nuevo. Lo que cae fuera se rellena oscuro. */
+export function warpImage(srcData, sw, sh, quad, outW, outH) {
+  const m = tableToPhoto(quad);
+  const out = new Uint8ClampedArray(outW * outH * 4);
+  for (let oy = 0; oy < outH; oy++) for (let ox = 0; ox < outW; ox++) {
+    const gx = (ox + 0.5) / outW * W, gy = (1 - (oy + 0.5) / outH) * H;
+    const [px, py] = applyH(m, gx, gy);
+    const sx = Math.round(px - 0.5), sy = Math.round(py - 0.5);
+    const o = (oy * outW + ox) * 4;
+    if (sx >= 0 && sx < sw && sy >= 0 && sy < sh) {
+      const i = (sy * sw + sx) * 4;
+      out[o] = srcData[i]; out[o + 1] = srcData[i + 1]; out[o + 2] = srcData[i + 2]; out[o + 3] = 255;
+    } else {
+      out[o] = 18; out[o + 1] = 13; out[o + 2] = 10; out[o + 3] = 255;
+    }
+  }
+  return out;
+}
+
 /* true si el punto está dentro del quad, con un margen relativo opcional. */
 export function pointInQuad(x, y, quad, margin = 0) {
   const cx = (px(quad[0])[0] + px(quad[1])[0] + px(quad[2])[0] + px(quad[3])[0]) / 4;

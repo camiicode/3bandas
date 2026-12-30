@@ -12,19 +12,23 @@ const description = 'Aplicativo para fanáticos del billar a tres bandas que qui
   <meta name="description" content={description}>
   <meta name="theme-color" content="#15110e">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
 <div id="app">
 <div id="stage">
 <canvas id="tb" aria-label="Mesa de billar; arrastra las bolas"></canvas>
-<header><button class="cue" id="cue" aria-label="Cambiar bola jugadora"><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" id="cueC"/></svg><span id="cueT"></span></button><button id="bPos">Posición</button><button id="cmp" aria-pressed="false" disabled>Comparar</button><button id="bSet" aria-label="Ajustes"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:block"><path d="M2 6h16M2 14h16"/><circle cx="7" cy="6" r="2.6" fill="#2a180e"/><circle cx="13" cy="14" r="2.6" fill="#2a180e"/></svg></button></header>
+<header><button class="cue" id="cue" aria-label="Cambiar bola jugadora"><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" id="cueC"/></svg><span id="cueT"></span></button><button id="bPos">Posición</button><button id="cmp" aria-pressed="false" disabled>Comparar</button><button id="rot" aria-label="Girar la mesa" aria-pressed="false">Girar</button><button id="bSet" aria-label="Ajustes"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:block"><path d="M2 6h16M2 14h16"/><circle cx="7" cy="6" r="2.6" fill="#2a180e"/><circle cx="13" cy="14" r="2.6" fill="#2a180e"/></svg></button></header>
 <div id="side" class="r" hidden><button id="tab" aria-label="Mostrar u ocultar ayudas"><svg id="gM" viewBox="-50 -50 100 100"></svg><svg id="ar" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l6 6-6 6"/></svg></button>
 <div id="col">
 <div class="g"><h2>Ataque</h2><svg id="gA" viewBox="-50 -50 100 100"></svg><b id="tA"></b></div>
 <div class="g"><h2 id="hB">Cantidad</h2><svg id="gB" viewBox="-60 -30 120 60"></svg><b id="tB"></b></div>
 <div class="g"><h2>Fuerza</h2><div id="pips"><i></i><i></i><i></i><i></i><i></i></div><b id="tF"></b></div>
 </div></div>
-<div id="adj" hidden><div id="res"></div>
+<div id="adj" hidden><div id="res" aria-live="polite"></div>
 <div class="two"><div><label id="lS" for="rS"></label><input type="range" id="rS" min="-100" max="100"></div><div><label id="lV" for="rV"></label><input type="range" id="rV" min="12" max="60"></div></div>
 <div class="seg" style="margin-top:4px"><button id="undo">Recomendada</button><button id="fin">Terminar</button></div></div>
 <div id="alt" hidden></div>
@@ -36,6 +40,9 @@ const description = 'Aplicativo para fanáticos del billar a tres bandas que qui
 <ul id="tips"></ul></aside></div>
 <dialog id="dPos"><h2>Posición de las bolas</h2><p style="margin:0 0 12px">En la mesa puedes arrastrar cualquier bola con el dedo.</p>
 <button class="x" id="pPhoto" style="margin:0 0 10px">Ubicar desde una foto</button>
+<div class="seg" style="margin:0 0 10px"><button id="pUndo" disabled>Deshacer</button><button id="pRedo" disabled>Rehacer</button></div>
+<button class="x" id="pShare" style="margin:0 0 10px">Compartir posición</button>
+<button class="x" id="pHist" style="margin:0 0 10px">Historial de jugadas</button>
 <div class="seg"><button id="pIni">Salida</button><button id="pRnd">Al azar</button><button id="pMir">Reflejar</button></div>
 <h3>Guardadas</h3><div id="saved"></div><button class="x" id="pSave" style="margin-top:10px">Guardar la posición actual</button><button class="x" data-close>Cerrar</button></dialog>
 <dialog id="dSet"><h2>Ajustes</h2><h3>Tu nivel</h3><div class="seg" id="sLv"><button data-v="inicial">Inicial</button><button data-v="medio">Medio</button><button data-v="avanzado">Avanzado</button></div>
@@ -43,13 +50,16 @@ const description = 'Aplicativo para fanáticos del billar a tres bandas que qui
 <h3>Pensar en la siguiente carambola</h3><div class="seg" id="sPl"><button data-v="si">Sí</button><button data-v="no">No</button></div>
 <p>Con Sí, entre jugadas parejas va primero la que deja mejor las bolas. Con No, solo cuenta el acierto.</p>
 <h3>Paño</h3><div class="seg" id="sCl"><button data-v="lento">Lento</button><button data-v="medio">Medio</button><button data-v="rapido">Rápido</button></div>
-<p>Rápido: paño nuevo o mesa con calefacción. Lento: paño usado o húmedo. Las bandas también rebotan distinto.</p><button class="x" data-close>Listo</button></dialog>
+<p>Rápido: paño nuevo o mesa con calefacción. Lento: paño usado o húmedo. Las bandas también rebotan distinto.</p>
+<h3>Atajos de escritorio</h3><p>← y → cambian de jugada. Espacio reproduce la jugada. C compara. V varía. Ctrl+Z deshace un cambio de posición y Ctrl+Y lo rehace. La rueda del ratón sobre la mesa ajusta la fuerza. El clic derecho vuelve a la jugada recomendada. El botón «Girar» pone la mesa en horizontal.</p><button class="x" data-close>Listo</button></dialog>
+<dialog id="dHist"><h2>Historial de jugadas</h2><p>Últimas posiciones analizadas en esta sesión. Toca una para volver a ella.</p><div id="histList" style="margin-top:12px"></div><button class="x" data-close>Cerrar</button></dialog>
 <dialog id="dPhoto" class="photo"><h2>Ubicar las bolas desde una foto</h2>
 <input type="file" id="phFile" accept="image/*" hidden>
 <canvas id="phCv" aria-label="Foto de la mesa para marcar esquinas y bolas"></canvas>
-<p id="phMsg">Elige una foto de la mesa.</p>
+<p id="phMsg" aria-live="polite">Elige una foto de la mesa.</p>
 <div class="seg"><button id="phPick">Elegir foto</button><button id="phDetect" disabled>Detectar bolas</button></div>
-<div class="seg" style="margin-top:8px"><button id="phApply" disabled>Usar posición</button><button data-close>Cancelar</button></div></dialog>
+<div class="seg" style="margin-top:8px"><button id="phApply" disabled>Usar posición</button><button id="phExport" disabled>Exportar imagen</button></div>
+<button class="x" data-close style="margin-top:8px">Cancelar</button></dialog>
 <script>
   import '../lib/app.js';
 </script>

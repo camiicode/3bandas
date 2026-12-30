@@ -6,6 +6,59 @@ Las versiones siguen `MILESTONE-X.Y.Z` y `HOTFIX-X.Y.Z`.
 
 ## [Unreleased]
 
+### Added — MILESTONE-1.10.0
+
+- Mejora de UI/UX: tokens de diseño, transiciones, realce al pasar el ratón,
+  acciones principales destacadas, diálogos con sombra y fondo desenfocado.
+- Accesibilidad: mensajes dinámicos con `aria-live`, movimiento reducido y
+  cabecera ajustada en pantallas estrechas.
+- Pruebas en `tests/ui.test.js`.
+
+### Added — MILESTONE-1.9.0
+
+- Mesa en horizontal en escritorio: giro automático si cabe más grande, botón
+  «Girar» para alternar y preferencia guardada en `localStorage`.
+- Arrastre de bolas y ayudas adaptados a la mesa girada.
+- Pruebas de composición girada en `tests/layout.test.js`.
+
+### Added — MILESTONE-1.8.0
+
+- Historial de jugadas de la sesión: hasta 20 posiciones analizadas con su
+  jugada recomendada y acierto; se abre desde «Posición» y restaura la posición.
+- Módulo `src/lib/shotlog.js` con pruebas unitarias.
+
+### Added — MILESTONE-1.7.0
+
+- App instalable y sin conexión (PWA): manifiesto web, iconos 192 y 512 y
+  service worker que guarda la interfaz y los recursos tras la primera visita.
+
+### Added — MILESTONE-1.6.0
+
+- Exportar la foto procesada: vista superior de la mesa corregida con las bolas
+  marcadas, descargable en PNG desde el diálogo de foto.
+- `tableToPhoto` y `warpImage` en `src/lib/photo.js` con pruebas unitarias.
+
+### Added — MILESTONE-1.5.0
+
+- Compartir la posición de las bolas con un enlace: botón en «Posición», hash
+  `#p=...` con la posición y la bola jugadora, hoja de compartir o portapapeles.
+- Módulo `src/lib/share.js` con pruebas unitarias.
+
+### Added — MILESTONE-1.4.0
+
+- Deshacer y rehacer cambios de posición de las bolas: botones en «Posición»
+  y atajos Ctrl+Z, Ctrl+Shift+Z y Ctrl+Y.
+- Historial de hasta 30 posiciones en `src/lib/history.js`, con pruebas unitarias.
+
+### Added — MILESTONE-1.3.0
+
+- Atajos de teclado para escritorio: ← y → cambian de jugada, Espacio reproduce,
+  C compara, V varía, Enter confirma y Escape cierra.
+- Rueda del ratón sobre la mesa para ajustar la fuerza y clic derecho para volver
+  a la jugada recomendada.
+- Mandos y textos más grandes en el panel lateral de escritorio.
+- Módulo `src/lib/shortcuts.js` con pruebas unitarias.
+
 ### Added — MILESTONE-1.2.0
 
 - Importar una foto de la mesa para ubicar las bolas: se marcan las cuatro esquinas
