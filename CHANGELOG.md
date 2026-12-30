@@ -6,6 +6,13 @@ Las versiones siguen `MILESTONE-X.Y.Z` y `HOTFIX-X.Y.Z`.
 
 ## [Unreleased]
 
+### Added — MILESTONE-1.1.0
+
+- Reglas de composición adaptable en `src/lib/layout.js` con pruebas unitarias.
+- Vista de escritorio: la mesa queda a la izquierda y las jugadas y ayudas en un panel
+  lateral fijo a la derecha (pantallas de al menos 1024 × 560).
+- Diálogos centrados en escritorio.
+
 ## [1.0.1] — MILESTONE-1.0.1 — 2026-12-30
 
 ### Added
