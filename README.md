@@ -24,7 +24,17 @@ npm install
 npm run dev       # servidor de desarrollo en http://localhost:4321
 npm run build     # compila el sitio a dist/
 npm run preview   # sirve la compilación
+npm test          # pruebas unitarias con node --test
 ```
+
+## Reglas y documentación
+
+El proyecto sigue las reglas de [camiicode/camiicoderules](https://github.com/camiicode/camiicoderules).
+
+- `AGENTS.md`: guía para agentes de IA.
+- `ROADMAP.md`: milestones y siguientes mejoras.
+- `CHANGELOG.md`: cambios por versión.
+- `CONTRIBUTING.md`: ramas, commits y Pull Requests.
 
 ## Estructura
 
@@ -39,8 +49,11 @@ src/
     engine.js        motor físico de bolas y bandas
     solver.js        buscador de carambolas y estimación de acierto
     state.js         constantes, estado guardado y estado de la vista
+    layout.js        reglas de composición adaptable (móvil y escritorio)
     table.js         dibujo de la mesa en canvas y arrastre de bolas
     app.js           controles, paneles, animación y ajustes
+tests/
+  layout.test.js     pruebas de las reglas de composición
 ```
 
 Construido con [Astro](https://astro.build). El resultado es un sitio estático.

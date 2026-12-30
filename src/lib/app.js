@@ -3,9 +3,12 @@ import * as E from './engine.js';
 import { search } from './solver.js';
 import { COL, NOM, INI, st, vm, save, ids, pos, num, esSalida } from './state.js';
 import { AC, initTable, size, draw, dock } from './table.js';
+import { layout } from './layout.js';
 
 const $ = id => document.getElementById(id);
 const now = $('now');
+const NO_SHOT = 'No encontré una carambola con margen suficiente. Mueve un poco las bolas o prueba con el nivel Avanzado en Ajustes.';
+const isDesk = () => document.documentElement.classList.contains('desk');
 
 /* ---------- comparar: varias jugadas a la vez ---------- */
 function good() { // las que superan 25 % y la mitad de la mejor; como mucho 3
@@ -24,7 +27,7 @@ function compare(v) {
 $('cmp').onclick = () => { if (vm.alts) { compare(false); dock(); draw(); } else compare(true); };
 
 /* ---------- búsqueda ---------- */
-function clear() { stop(); compare(false); $('cmp').disabled = true; vm.shots = []; vm.sel = -1; vm.cur = null; vm.tr = null; sheet(false); $('adj').hidden = true; vm.vary = false; $('side').hidden = true; bar(); $('list').textContent = ''; gauges(); }
+function clear() { stop(); compare(false); $('cmp').disabled = true; vm.shots = []; vm.sel = -1; vm.cur = null; vm.tr = null; sheet(false); $('adj').hidden = true; vm.vary = false; $('side').hidden = true; bar(); $('list').textContent = ''; $('ttl').textContent = ''; $('sub').textContent = ''; $('tips').replaceChildren(); gauges(); }
 function find() {
   clear(); E.setCloth(st.cl); const me = ++vm.job, it = search(pos().map(p => p.slice()), st.lv, esSalida(), st.plan === 'si'), pb = $('prog').firstElementChild;
   vm.busy = true; msg('Buscando jugadas…'); draw();
@@ -33,7 +36,7 @@ function find() {
     do r = it.next(); while (!r.done && performance.now() - t < 24);
     if (!r.done) { pb.style.width = (r.value * 100).toFixed(0) + '%'; return void setTimeout(step, 0); }
     vm.busy = false; pb.style.width = '0'; vm.shots = r.value; listing();
-    $('cmp').disabled = good().length < 2; if (vm.shots.length) pick(0); else msg('No encontré una carambola con margen suficiente. Mueve un poco las bolas o prueba con el nivel Avanzado en Ajustes.');
+    $('cmp').disabled = good().length < 2; if (vm.shots.length) pick(0); else { msg(NO_SHOT); $('ttl').textContent = 'Sin jugadas'; $('sub').textContent = NO_SHOT; }
   })();
 }
 function msg(t) { now.children[0].textContent = ''; now.children[1].textContent = t; }
@@ -42,7 +45,7 @@ function bar() {
   $('prev').disabled = !o || vm.sel === 0; $('next').disabled = !o || vm.sel === vm.shots.length - 1; $('go').disabled = !o;
   if (o) { now.children[0].textContent = Math.round(o.p * 100) + '\u00a0%'; now.children[1].textContent = name(o.r) + ', ' + (vm.sel + 1) + '\u00a0de\u00a0' + vm.shots.length; }
 }
-function sheet(v) { $('low').hidden = $('shade').hidden = !v; if (v) { $('low').scrollTop = 0; const c = $('list').children[vm.sel]; if (c) c.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } }
+function sheet(v) { if (isDesk()) v = true; $('low').hidden = $('shade').hidden = !v; if (v) { $('low').scrollTop = 0; const c = $('list').children[vm.sel]; if (c) c.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } }
 const L = c => c === 'L' ? 'larga' : 'corta';
 function name(r) {
   if (r.before >= 3) return 'Tres bandas antes'; if (r.before === 2) return 'Dos bandas antes'; if (r.before === 1) return 'Banda antes';
@@ -215,5 +218,12 @@ initTable({
   onEdit: () => { vm.job++; clear(); },
   onEnd: () => { save(); find(); }
 });
-window.addEventListener('resize', size); cueUI(); stop(); size(); if (document.fonts) document.fonts.ready.then(draw); find();
+function fit() {
+  const L = layout(window.innerWidth, window.innerHeight);
+  document.documentElement.classList.toggle('desk', L.desktop);
+  document.documentElement.style.setProperty('--panel-w', L.panelW + 'px');
+  if (L.desktop) { $('low').hidden = false; $('shade').hidden = true; } else $('low').hidden = true;
+}
+function resize() { fit(); size(); }
+window.addEventListener('resize', resize); cueUI(); stop(); fit(); size(); if (document.fonts) document.fonts.ready.then(draw); find();
 window.__t = { get shots() { return vm.shots; }, get busy() { return vm.busy; }, st };

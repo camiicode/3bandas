@@ -1,8 +1,9 @@
 /* Mesa: dibujo en canvas y arrastre de bolas. */
 import * as E from './engine.js';
 import { RAIL, TW, TH, COL, st, vm, ids, pos } from './state.js';
+import { layout, fitTable } from './layout.js';
 
-const cv = document.getElementById('tb'), g = cv.getContext('2d');
+const cv = document.getElementById('tb'), g = cv.getContext('2d'), stage = document.getElementById('stage');
 let k = 1, cw = 0, ch = 0, ox = 0, oy = 0;
 const cbs = { onStop() {}, onEdit() {}, onEnd() {} };
 
@@ -11,8 +12,8 @@ export const AC = ['#ffffff', '#ffd84d', '#ffa184', '#9df29b'];
 export function initTable(callbacks) { Object.assign(cbs, callbacks); }
 
 export function size() {
-  cw = window.innerWidth; ch = window.innerHeight; const top = 44, bot = 54;
-  k = Math.min(cw / TW, (ch - top - bot) / TH); ox = (cw - TW * k) / 2; oy = top + (ch - top - bot - TH * k) / 2;
+  const L = layout(stage.clientWidth, stage.clientHeight), f = fitTable(L.stageW, L.stageH, TW, TH, L.pad, L.top, L.bottom);
+  cw = L.stageW; ch = L.stageH; k = f.k; ox = f.ox; oy = f.oy;
   const q = window.devicePixelRatio || 1; cv.width = cw * q; cv.height = ch * q; cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
   g.setTransform(q, 0, 0, q, 0, 0); if (vm.cur && !vm.alts) dock(); draw();
 }
