@@ -6,6 +6,12 @@ Las versiones siguen `MILESTONE-X.Y.Z` y `HOTFIX-X.Y.Z`.
 
 ## [Unreleased]
 
+### Added — MILESTONE-1.8.0
+
+- Historial de jugadas de la sesión: hasta 20 posiciones analizadas con su
+  jugada recomendada y acierto; se abre desde «Posición» y restaura la posición.
+- Módulo `src/lib/shotlog.js` con pruebas unitarias.
+
 ### Added — MILESTONE-1.7.0
 
 - App instalable y sin conexión (PWA): manifiesto web, iconos 192 y 512 y

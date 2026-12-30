@@ -75,8 +75,6 @@ Hoja de ruta de 3 Bandas. Los nombres siguen las reglas de
 - `tableToPhoto` y `warpImage` en `src/lib/photo.js` con pruebas unitarias.
 - Pull Request #6.
 
-## En curso
-
 ### MILESTONE-1.7.0 — Funcionar sin conexión (PWA)
 
 - Manifiesto web con nombre, colores e iconos 192 y 512.
@@ -84,3 +82,14 @@ Hoja de ruta de 3 Bandas. Los nombres siguen las reglas de
   abren; después la app funciona sin conexión.
 - Registro del service worker y enlaces de instalación en la página.
 - Pruebas de configuración de la PWA en `tests/pwa.test.js`.
+- Pull Request #7.
+
+## En curso
+
+### MILESTONE-1.8.0 — Historial de jugadas
+
+- Registra automáticamente hasta 20 posiciones analizadas en la sesión, sin
+  repetir la misma posición.
+- Diálogo «Historial de jugadas» desde «Posición»; tocar una entrada restaura
+  la posición y la bola jugadora.
+- Lógica en `src/lib/shotlog.js` con pruebas unitarias.
