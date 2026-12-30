@@ -6,6 +6,14 @@ Las versiones siguen `MILESTONE-X.Y.Z` y `HOTFIX-X.Y.Z`.
 
 ## [Unreleased]
 
+### Added — MILESTONE-1.10.0
+
+- Mejora de UI/UX: tokens de diseño, transiciones, realce al pasar el ratón,
+  acciones principales destacadas, diálogos con sombra y fondo desenfocado.
+- Accesibilidad: mensajes dinámicos con `aria-live`, movimiento reducido y
+  cabecera ajustada en pantallas estrechas.
+- Pruebas en `tests/ui.test.js`.
+
 ### Added — MILESTONE-1.9.0
 
 - Mesa en horizontal en escritorio: giro automático si cabe más grande, botón

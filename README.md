@@ -73,6 +73,7 @@ tests/
   share.test.js      pruebas de compartir posición con enlace
   shotlog.test.js    pruebas del historial de jugadas
   pwa.test.js        pruebas del manifiesto y el service worker
+  ui.test.js         pruebas de estilos y accesibilidad de la interfaz
   photo.test.js      pruebas de homografía y detección de bolas (3 fotos de ejemplo)
 ```
 

@@ -93,8 +93,6 @@ Hoja de ruta de 3 Bandas. Los nombres siguen las reglas de
 - Lógica en `src/lib/shotlog.js` con pruebas unitarias.
 - Pull Request #8.
 
-## En curso
-
 ### MILESTONE-1.9.0 — Mesa en horizontal (escritorio)
 
 - En escritorio la mesa se gira 90° automáticamente si así cabe más grande.
@@ -103,3 +101,17 @@ Hoja de ruta de 3 Bandas. Los nombres siguen las reglas de
 - El dibujo, las bandas, los números y el arrastre de bolas funcionan girados.
 - `fitTable` con opción de giro y `chooseRotation` en `src/lib/layout.js` con
   pruebas unitarias.
+- Pull Request #9.
+
+## En curso
+
+### MILESTONE-1.10.0 — Mejora de UI/UX
+
+- Tokens de diseño (radio y sombra), transiciones suaves y realce al pasar el
+  ratón solo en dispositivos con puntero fino.
+- Acciones principales destacadas en oro (detectar, usar posición, ver jugada)
+  y botones destructivos diferenciados.
+- Diálogos con sombra, borde y fondo desenfocado; títulos de sección más claros.
+- Mensajes dinámicos con `aria-live="polite"` para lectores de pantalla.
+- Respeta `prefers-reduced-motion` y ajusta la cabecera en pantallas estrechas.
+- Pruebas de estilos y accesibilidad en `tests/ui.test.js`.
