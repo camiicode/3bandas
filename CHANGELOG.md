@@ -6,6 +6,12 @@ Las versiones siguen `MILESTONE-X.Y.Z` y `HOTFIX-X.Y.Z`.
 
 ## [Unreleased]
 
+### Added — MILESTONE-1.4.0
+
+- Deshacer y rehacer cambios de posición de las bolas: botones en «Posición»
+  y atajos Ctrl+Z, Ctrl+Shift+Z y Ctrl+Y.
+- Historial de hasta 30 posiciones en `src/lib/history.js`, con pruebas unitarias.
+
 ### Added — MILESTONE-1.3.0
 
 - Atajos de teclado para escritorio: ← y → cambian de jugada, Espacio reproduce,

@@ -39,8 +39,6 @@ Hoja de ruta de 3 Bandas. Los nombres siguen las reglas de
 - Pruebas con tres fotos de ejemplo en `src/assets/` y con una imagen sintética.
 - Pull Request #2.
 
-## En curso
-
 ### MILESTONE-1.3.0 — Herramientas de escritorio
 
 - Atajos de teclado: ← y → cambian de jugada, Espacio reproduce, C compara,
@@ -49,3 +47,14 @@ Hoja de ruta de 3 Bandas. Los nombres siguen las reglas de
 - El clic derecho vuelve a la jugada recomendada.
 - Mandos y textos más grandes en escritorio.
 - Reglas de atajos en `src/lib/shortcuts.js` con pruebas unitarias.
+- Pull Request #3.
+
+## En curso
+
+### MILESTONE-1.4.0 — Deshacer y rehacer posiciones
+
+- Historial de posiciones de bolas (hasta 30 cambios).
+- Botones «Deshacer» y «Rehacer» en el diálogo «Posición».
+- Atajos Ctrl+Z, Ctrl+Shift+Z y Ctrl+Y.
+- Cubre arrastrar bolas, presets, posiciones guardadas y la foto importada.
+- Historial en `src/lib/history.js` con pruebas unitarias.
