@@ -3,7 +3,13 @@
 /* Devuelve la acción de la app para una tecla, o null si no es un atajo.
    No intercepta combinaciones con Ctrl, Alt o Meta. */
 export function shortcut(key, mods = {}) {
-  if (mods.ctrlKey || mods.metaKey || mods.altKey) return null;
+  if (mods.altKey) return null;
+  if (mods.ctrlKey || mods.metaKey) {
+    const k = String(key).toLowerCase();
+    if (k === 'z') return mods.shiftKey ? 'redo' : 'undo';
+    if (k === 'y') return 'redo';
+    return null;
+  }
   switch (key) {
     case 'ArrowLeft': return 'prev';
     case 'ArrowRight': return 'next';

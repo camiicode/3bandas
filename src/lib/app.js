@@ -6,11 +6,19 @@ import { AC, initTable, size, draw, dock } from './table.js';
 import { layout } from './layout.js';
 import { photoToTable, applyH, detectBalls, fitBalls } from './photo.js';
 import { shortcut, wheelForce } from './shortcuts.js';
+import { createHistory } from './history.js';
 
 const $ = id => document.getElementById(id);
 const now = $('now');
 const NO_SHOT = 'No encontré una carambola con margen suficiente. Mueve un poco las bolas o prueba con el nivel Avanzado en Ajustes.';
 const isDesk = () => document.documentElement.classList.contains('desk');
+/* ---------- historial de posiciones ---------- */
+const hist = createHistory(30); hist.reset(st.balls);
+function histUI() { $('pUndo').disabled = !hist.canUndo(); $('pRedo').disabled = !hist.canRedo(); }
+function recordPos() { hist.record(st.balls); histUI(); }
+function applyPos(b) { st.balls = b; save(); find(); histUI(); }
+function undoPos() { const b = hist.undo(); if (b) applyPos(b); }
+function redoPos() { const b = hist.redo(); if (b) applyPos(b); }
 
 /* ---------- comparar: varias jugadas a la vez ---------- */
 function good() { // las que superan 25 % y la mitad de la mejor; como mucho 3
@@ -196,12 +204,13 @@ gA.addEventListener('pointermove', mv); ['pointerup', 'pointercancel'].forEach(n
 function cueUI() { $('cueC').setAttribute('fill', COL[st.cue]); $('cueT').textContent = st.cue === 'w' ? 'Blanca' : 'Amarilla'; }
 $('cue').onclick = () => { st.cue = st.cue === 'w' ? 'y' : 'w'; save(); cueUI(); find(); };
 document.querySelectorAll('dialog').forEach(d => { d.addEventListener('click', e => { if (e.target === d || e.target.hasAttribute('data-close')) d.close(); }); });
-const setB = b => { st.balls = JSON.parse(JSON.stringify(b)); save(); $('dPos').close(); find(); };
+const setB = b => { st.balls = JSON.parse(JSON.stringify(b)); recordPos(); save(); $('dPos').close(); find(); };
 $('bPos').onclick = () => { savedUI(); $('dPos').showModal(); };
 $('pIni').onclick = () => { st.cue = 'w'; cueUI(); setB(INI); };
 $('pMir').onclick = () => { const b = {}; for (const n in st.balls) b[n] = [E.W - st.balls[n][0], st.balls[n][1]]; setB(b); };
 $('pRnd').onclick = () => { let b; const q = () => [.05 + Math.random() * (E.W - .1), .05 + Math.random() * (E.H - .1)], d = (x, y) => Math.hypot(x[0] - y[0], x[1] - y[1]); do b = { w: q(), y: q(), r: q() }; while (d(b.w, b.y) < .1 || d(b.w, b.r) < .1 || d(b.y, b.r) < .1); setB(b); };
 $('pSave').onclick = () => { st.sn = (st.sn || 0) + 1; st.saved.unshift({ n: 'Posición ' + st.sn, b: JSON.parse(JSON.stringify(st.balls)), c: st.cue }); save(); savedUI(); };
+$('pUndo').onclick = undoPos; $('pRedo').onclick = redoPos;
 function savedUI() {
   if (!st.saved.length) { const p = document.createElement('p'); p.textContent = 'Aún no has guardado ninguna.'; p.style.margin = 0; return $('saved').replaceChildren(p); }
   $('saved').replaceChildren(...st.saved.map((s, i) => {
@@ -315,7 +324,7 @@ $('phApply').onclick = () => {
   for (const k of PH_KINDS) { const p = ph.balls[k], [x, y] = applyH(M, p.x, p.y); raw[k] = { x, y }; }
   const b = fitBalls(raw);
   st.balls = { w: [b.w.x, b.w.y], y: [b.y.x, b.y.y], r: [b.r.x, b.r.y] };
-  save(); $('dPhoto').close(); find();
+  recordPos(); save(); $('dPhoto').close(); find();
 };
 $('pPhoto').onclick = () => {
   $('dPos').close(); $('dPhoto').showModal();
@@ -333,7 +342,9 @@ document.addEventListener('keydown', e => {
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
   const a = shortcut(e.key, e);
   if (!a) return;
-  if (a === 'prev' || a === 'next') {
+  if (a === 'undo') { undoPos(); e.preventDefault(); }
+  else if (a === 'redo') { redoPos(); e.preventDefault(); }
+  else if (a === 'prev' || a === 'next') {
     const i = vm.sel + (a === 'next' ? 1 : -1);
     if (i >= 0 && i < vm.shots.length) { pick(i); e.preventDefault(); }
   } else if (a === 'play') {
@@ -366,7 +377,7 @@ $('tb').addEventListener('contextmenu', e => {
 initTable({
   onStop: () => stop(),
   onEdit: () => { vm.job++; clear(); },
-  onEnd: () => { save(); find(); }
+  onEnd: () => { recordPos(); save(); find(); }
 });
 function fit() {
   const L = layout(window.innerWidth, window.innerHeight);
@@ -375,5 +386,5 @@ function fit() {
   if (L.desktop) { $('low').hidden = false; $('shade').hidden = true; } else $('low').hidden = true;
 }
 function resize() { fit(); size(); if ($('dPhoto').open) phDraw(); }
-window.addEventListener('resize', resize); cueUI(); stop(); fit(); size(); if (document.fonts) document.fonts.ready.then(draw); find();
+window.addEventListener('resize', resize); cueUI(); stop(); fit(); size(); histUI(); if (document.fonts) document.fonts.ready.then(draw); find();
 window.__t = { get shots() { return vm.shots; }, get busy() { return vm.busy; }, st };

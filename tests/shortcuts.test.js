@@ -23,6 +23,14 @@ test('con Ctrl, Alt o Meta no se interceptan atajos del navegador', () => {
   assert.equal(shortcut(' ', { metaKey: true }), null);
 });
 
+test('Ctrl+Z deshace, Ctrl+Shift+Z y Ctrl+Y rehacen', () => {
+  assert.equal(shortcut('z', { ctrlKey: true }), 'undo');
+  assert.equal(shortcut('Z', { metaKey: true }), 'undo');
+  assert.equal(shortcut('z', { ctrlKey: true, shiftKey: true }), 'redo');
+  assert.equal(shortcut('y', { ctrlKey: true }), 'redo');
+  assert.equal(shortcut('z', { ctrlKey: true, altKey: true }), null);
+});
+
 test('teclas desconocidas no hacen nada', () => {
   assert.equal(shortcut('q', {}), null);
   assert.equal(shortcut('F5', {}), null);
