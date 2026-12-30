@@ -1,0 +1,16 @@
+{
+  "name": "3bandas",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "3 Bandas, un aplicativo para fanáticos del billar a tres bandas que quieren aprender a jugar mejor este deporte.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^7.5.5"
+  }
+}

@@ -1,2 +1,54 @@
-# 3bandas
-3 Bandas, es un aplicativo para fanaticos del Billar 3 Bandas que quieren aprender a  jugar mejor este deporte.
+# 3 Bandas
+
+Aplicativo web para fanáticos del billar a tres bandas que quieren aprender a jugar mejor este deporte.
+
+Calcula carambolas a tres bandas sobre una mesa de match (1,42 × 2,84 m), estima el acierto de cada jugada según tu nivel y te da indicadores para apuntar: ataque, cantidad de bola, fuerza, efecto, altura y el diamante de la banda.
+
+## Cómo funciona
+
+- **Mesa`:`** arrastra cualquier bola con el dedo o el ratón para cambiar la posición.
+- **Buscador`:** simula la física de las bolas (rodadura, efecto, bandas, choque) y busca las mejores carambolas. Funciona por etapas para no congelar la pantalla.
+- **Ayudas`:** indica el ataque, la cantidad de bola, la fuerza, el diamante de la banda y consejos de la jugada.
+- **Comparar`:** muestra varias jugadas a la vez en la mesa.
+- **Ver jugada`:** anima el recorrido de las bolas.
+- **Variar`:** ajusta la jugada recomendada con dos controles deslizantes.
+- **Ajustes`:** nivel del jugador, "pensar en la siguiente carambola" y tipo de paño.
+- **Guardar`:** las posiciones y los ajustes se guardan en el navegador (`localStorage`). No hay servidor ni base de datos.
+
+## Desarrollo
+
+Requiere Node.js 18 o superior.
+
+```bash
+npm install
+npm run dev       # servidor de desarrollo en http://localhost:4321
+npm run build     # compila el sitio a dist/
+npm run preview   # sirve la compilación
+```
+
+## Estructura
+
+```text
+public/
+  favicon.svg
+  fonts/            fuentes Barlow (woff2)
+src/
+  pages/index.astro  página única (HTML)
+  styles/style.css   estilos
+  lib/
+    engine.js        motor físico de bolas y bandas
+    solver.js        buscador de carambolas y estimación de acierto
+    state.js         constantes, estado guardado y estado de la vista
+    table.js         dibujo de la mesa en canvas y arrastre de bolas
+    app.js           controles, paneles, animación y ajustes
+```
+
+Construido con [Astro](https://astro.build). El resultado es un sitio estático.
+
+## Publicación
+
+El sitio se publica en **https://3bandas.camiicode.dev** con Cloudflare Pages.
+
+- Comando de compilación`:` `npm run build`
+- Directorio de salida`:` `dist`
+- Rama`:` `master`
