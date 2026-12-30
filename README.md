@@ -7,7 +7,7 @@ Calcula carambolas a tres bandas sobre una mesa de match (1,42 × 2,84 m), estim
 ## Cómo funciona
 
 - **Mesa`:`** arrastra cualquier bola con el dedo o el ratón para cambiar la posición.
-- **Foto`:`** en «Posición» puedes elegir una foto de la mesa, marcar las 4 esquinas del paño y detectar las bolas por color. Todo ocurre en el navegador.
+- **Foto`:`** en «Posición» puedes elegir una foto de la mesa, marcar las 4 esquinas del paño y detectar las bolas por color. Todo ocurre en el navegador. También puedes exportar la mesa corregida con las bolas marcadas como imagen PNG.
 - **Buscador`:** simula la física de las bolas (rodadura, efecto, bandas, choque) y busca las mejores carambolas. Funciona por etapas para no congelar la pantalla.
 - **Ayudas`:** indica el ataque, la cantidad de bola, la fuerza, el diamante de la banda y consejos de la jugada.
 - **Comparar`:** muestra varias jugadas a la vez en la mesa.

@@ -58,8 +58,6 @@ Hoja de ruta de 3 Bandas. Los nombres siguen las reglas de
 - Historial en `src/lib/history.js` con pruebas unitarias.
 - Pull Request #4.
 
-## En curso
-
 ### MILESTONE-1.5.0 — Compartir posición con un enlace
 
 - Botón «Compartir posición» en el diálogo «Posición».
@@ -67,3 +65,13 @@ Hoja de ruta de 3 Bandas. Los nombres siguen las reglas de
 - Usa la hoja de compartir del dispositivo o copia el enlace al portapapeles.
 - Al abrir un enlace compartido, carga la posición y limpia el hash.
 - Codificación y validación en `src/lib/share.js` con pruebas unitarias.
+- Pull Request #5.
+
+## En curso
+
+### MILESTONE-1.6.0 — Exportar la foto procesada
+
+- Enderezar la foto importada a la vista superior de la mesa.
+- Dibujar las bolas detectadas o ajustadas sobre la mesa corregida.
+- Descargar el resultado como imagen PNG desde el diálogo de foto.
+- `tableToPhoto` y `warpImage` en `src/lib/photo.js` con pruebas unitarias.

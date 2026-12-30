@@ -4,7 +4,7 @@ import { search } from './solver.js';
 import { COL, NOM, INI, st, vm, save, ids, pos, num, esSalida } from './state.js';
 import { AC, initTable, size, draw, dock } from './table.js';
 import { layout } from './layout.js';
-import { photoToTable, applyH, detectBalls, fitBalls } from './photo.js';
+import { photoToTable, applyH, detectBalls, fitBalls, warpImage } from './photo.js';
 import { shortcut, wheelForce } from './shortcuts.js';
 import { createHistory } from './history.js';
 import { encodePosition, shareUrl, readHash } from './share.js';
@@ -313,7 +313,7 @@ function phLoad(file) {
     ph.data = g.getImageData(0, 0, ph.iw, ph.ih).data;
     ph.img = c; ph.balls = null;
     ph.corners = [{ x: ph.iw * 0.14, y: ph.ih * 0.18 }, { x: ph.iw * 0.86, y: ph.ih * 0.18 }, { x: ph.iw * 0.86, y: ph.ih * 0.82 }, { x: ph.iw * 0.14, y: ph.ih * 0.82 }];
-    $('phDetect').disabled = false; $('phApply').disabled = true;
+    $('phDetect').disabled = false; $('phApply').disabled = true; $('phExport').disabled = true;
     $('phMsg').textContent = '1. Arrastra los 4 puntos a las esquinas del paño. Si la mesa sale cortada, pon las esquinas que faltan en el margen. 2. Toca «Detectar bolas».';
     phDraw();
   };
@@ -331,7 +331,7 @@ $('phDetect').onclick = () => {
     if (r[k] && r[k].px) { ph.balls[k] = { x: r[k].px.x, y: r[k].px.y }; found++; }
     else ph.balls[k] = { x: mid.x + (i - 1) * Math.max(16, v.dw * 0.05), y: mid.y };
   });
-  $('phApply').disabled = false;
+  $('phApply').disabled = false; $('phExport').disabled = false;
   $('phMsg').textContent = `Bolas detectadas: ${found} de 3. ` + (found < 3 ? 'Arrastra las marcas que falten hasta cada bola. ' : 'Si alguna no quedó justo, arrástrala. ') + 'Después toca «Usar posición».';
   phDraw();
 };
@@ -343,10 +343,31 @@ $('phApply').onclick = () => {
   st.balls = { w: [b.w.x, b.w.y], y: [b.y.x, b.y.y], r: [b.r.x, b.r.y] };
   recordPos(); save(); $('dPhoto').close(); find();
 };
+$('phExport').onclick = () => {
+  if (!ph.img || !ph.balls) return;
+  const outW = 600, outH = 1200;
+  const pixels = warpImage(ph.data, ph.iw, ph.ih, ph.corners, outW, outH);
+  const c = document.createElement('canvas'); c.width = outW; c.height = outH;
+  const g = c.getContext('2d'); g.putImageData(new ImageData(pixels, outW, outH), 0, 0);
+  const M = photoToTable(ph.corners), rad = E.R / E.W * outW * 1.35;
+  for (const k of PH_KINDS) {
+    const p = ph.balls[k]; if (!p) continue;
+    const [tx, ty] = applyH(M, p.x, p.y), x = tx / E.W * outW, y = (1 - ty / E.H) * outH;
+    g.beginPath(); g.arc(x, y, rad, 0, 7); g.fillStyle = COL[k]; g.fill();
+    g.lineWidth = 3; g.strokeStyle = '#1a120c'; g.stroke();
+    g.lineWidth = 2; g.strokeStyle = '#fff'; g.beginPath(); g.arc(x, y, rad, 0, 7); g.stroke();
+  }
+  g.fillStyle = 'rgba(21,17,14,.86)'; g.fillRect(0, outH - 62, outW, 62);
+  g.fillStyle = '#f3eadb'; g.font = '600 24px "Barlow Condensed", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('3 Bandas · posición desde una foto', outW / 2, outH - 32);
+  g.strokeStyle = '#f0b93a'; g.lineWidth = 3; g.strokeRect(4, 4, outW - 8, outH - 8);
+  const a = document.createElement('a'); a.download = 'tres-bandas-foto.png'; a.href = c.toDataURL('image/png');
+  document.body.appendChild(a); a.click(); a.remove();
+};
 $('pPhoto').onclick = () => {
   $('dPos').close(); $('dPhoto').showModal();
   ph.img = null; ph.balls = null; ph.corners = []; ph.drag = null;
-  $('phDetect').disabled = true; $('phApply').disabled = true;
+  $('phDetect').disabled = true; $('phApply').disabled = true; $('phExport').disabled = true;
   $('phMsg').textContent = 'Elige una foto de la mesa. Se procesa en tu dispositivo; no se sube a ningún lado.';
   phDraw(); $('phFile').click();
 };
