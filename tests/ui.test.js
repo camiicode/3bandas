@@ -24,3 +24,7 @@ test('accesibilidad: los mensajes que cambian se anuncian con aria-live', () => 
   assert.match(html, /id="phMsg"[^>]*aria-live="polite"|aria-live="polite"[^>]*id="phMsg"/);
   assert.match(html, /id="res"[^>]*aria-live="polite"|aria-live="polite"[^>]*id="res"/);
 });
+
+test('escritorio: el fondo oscuro de la hoja móvil no puede quedar visible', () => {
+  assert.match(css, /html\.desk #shade\{display:none\}/);
+});

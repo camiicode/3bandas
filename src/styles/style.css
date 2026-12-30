@@ -82,6 +82,7 @@ html.desk #stage{position:relative;grid-column:1;min-width:0;height:100%;overflo
 html.desk #low{grid-column:2;position:relative;inset:auto;height:100%;max-width:none;max-height:none;margin:0;border-left:1px solid var(--line);border-radius:0;padding:16px 18px 24px}
 html.desk #list{margin:0 -18px;padding:0 18px 2px}
 html.desk #hide{display:none}
+html.desk #shade{display:none}
 html.desk #bar,html.desk #alt{max-width:720px}
 html.desk dialog{margin:auto;max-width:520px;max-height:82%;border-radius:16px;padding:20px 22px 22px}
 /* Importar foto: lienzo con la foto, esquinas y bolas arrastrables. */

@@ -1,7 +1,7 @@
 /* Pruebas de las reglas de composición adaptable (móvil y escritorio). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { layout, fitTable, chooseRotation, DESKTOP_MIN_W, DESKTOP_MIN_H, PANEL_MAX_W } from '../src/lib/layout.js';
+import { layout, fitTable, chooseRotation, sheetVisibility, DESKTOP_MIN_W, DESKTOP_MIN_H, PANEL_MAX_W } from '../src/lib/layout.js';
 
 test('móvil vertical: sin panel lateral y mesa a pantalla completa', () => {
   const l = layout(390, 844);
@@ -78,4 +78,14 @@ test('chooseRotation: no gira si la ganancia es despreciable', () => {
   // área donde la mesa cabe igual de grande en vertical que en horizontal
   const wide = 3.01 * 300 + 36, tall = 3.01 * 300 + 44 + 54 + 36;
   assert.equal(chooseRotation(wide, tall, 1.59, 3.01, 18, 44, 54), false);
+});
+
+test('hoja móvil: abierta muestra panel y fondo; cerrada oculta ambos', () => {
+  assert.deepEqual(sheetVisibility(true, false), { lowHidden: false, shadeHidden: false });
+  assert.deepEqual(sheetVisibility(false, false), { lowHidden: true, shadeHidden: true });
+});
+
+test('escritorio: el panel lateral queda visible y el fondo oscuro nunca se muestra', () => {
+  assert.deepEqual(sheetVisibility(true, true), { lowHidden: false, shadeHidden: true });
+  assert.deepEqual(sheetVisibility(false, true), { lowHidden: false, shadeHidden: true });
 });
