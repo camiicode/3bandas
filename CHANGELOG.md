@@ -6,6 +6,12 @@ Las versiones siguen `MILESTONE-X.Y.Z` y `HOTFIX-X.Y.Z`.
 
 ## [Unreleased]
 
+### Fixed — HOTFIX-1.10.1
+
+- En escritorio, el panel lateral ya no deja pegado el fondo oscuro de la hoja
+  móvil: el fondo se oculta siempre y la mesa vuelve a responder.
+- `sheetVisibility()` en `src/lib/layout.js` con pruebas unitarias.
+
 ### Added — MILESTONE-1.11.0
 
 - Repositorio preparado para que cualquier agente de IA y cualquier miembro de

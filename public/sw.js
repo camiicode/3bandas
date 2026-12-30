@@ -1,5 +1,5 @@
 /* Service worker de 3 Bandas: guarda la app para usarla sin conexión. */
-const CACHE = 'tresbandas-v1';
+const CACHE = 'tresbandas-v2';
 const SHELL = [
   '/', '/manifest.webmanifest', '/favicon.svg',
   '/fonts/barlow-400.woff2', '/fonts/barlow-500.woff2', '/fonts/barlow-600.woff2',

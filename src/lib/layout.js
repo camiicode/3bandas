@@ -37,3 +37,11 @@ export function chooseRotation(stageW, stageH, tableW, tableH, pad, top, bottom)
   const b = fitTable(stageW, stageH, tableW, tableH, pad, top, bottom, true);
   return b.k > a.k * 1.02;
 }
+
+/* Visibilidad de la hoja inferior (#low) y su fondo oscuro (#shade).
+   En escritorio el panel lateral es fijo: el fondo nunca se muestra. */
+export function sheetVisibility(open, desktop) {
+  return desktop
+    ? { lowHidden: false, shadeHidden: true }
+    : { lowHidden: !open, shadeHidden: !open };
+}
