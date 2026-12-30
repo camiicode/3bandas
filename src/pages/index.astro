@@ -35,6 +35,7 @@ const description = 'Aplicativo para fanáticos del billar a tres bandas que qui
 <div id="act"><button id="slow" class="t" aria-pressed="false">Lento</button><button id="var">Variar</button><button id="hide">Cerrar</button></div>
 <ul id="tips"></ul></aside></div>
 <dialog id="dPos"><h2>Posición de las bolas</h2><p style="margin:0 0 12px">En la mesa puedes arrastrar cualquier bola con el dedo.</p>
+<button class="x" id="pPhoto" style="margin:0 0 10px">Ubicar desde una foto</button>
 <div class="seg"><button id="pIni">Salida</button><button id="pRnd">Al azar</button><button id="pMir">Reflejar</button></div>
 <h3>Guardadas</h3><div id="saved"></div><button class="x" id="pSave" style="margin-top:10px">Guardar la posición actual</button><button class="x" data-close>Cerrar</button></dialog>
 <dialog id="dSet"><h2>Ajustes</h2><h3>Tu nivel</h3><div class="seg" id="sLv"><button data-v="inicial">Inicial</button><button data-v="medio">Medio</button><button data-v="avanzado">Avanzado</button></div>
@@ -43,6 +44,12 @@ const description = 'Aplicativo para fanáticos del billar a tres bandas que qui
 <p>Con Sí, entre jugadas parejas va primero la que deja mejor las bolas. Con No, solo cuenta el acierto.</p>
 <h3>Paño</h3><div class="seg" id="sCl"><button data-v="lento">Lento</button><button data-v="medio">Medio</button><button data-v="rapido">Rápido</button></div>
 <p>Rápido: paño nuevo o mesa con calefacción. Lento: paño usado o húmedo. Las bandas también rebotan distinto.</p><button class="x" data-close>Listo</button></dialog>
+<dialog id="dPhoto" class="photo"><h2>Ubicar las bolas desde una foto</h2>
+<input type="file" id="phFile" accept="image/*" hidden>
+<canvas id="phCv" aria-label="Foto de la mesa para marcar esquinas y bolas"></canvas>
+<p id="phMsg">Elige una foto de la mesa.</p>
+<div class="seg"><button id="phPick">Elegir foto</button><button id="phDetect" disabled>Detectar bolas</button></div>
+<div class="seg" style="margin-top:8px"><button id="phApply" disabled>Usar posición</button><button data-close>Cancelar</button></div></dialog>
 <script>
   import '../lib/app.js';
 </script>
